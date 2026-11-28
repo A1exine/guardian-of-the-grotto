@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://dcwsuael6p5c1" path="res://Scenes/player.tscn" id="1_jjgbg"]
 [ext_resource type="Script" uid="uid://74uombinuvf0" path="res://Scripts/camera_2d.gd" id="2_8gbba"]
 [ext_resource type="PackedScene" uid="uid://ch3s100mqvek2" path="res://Scenes/testplatform.tscn" id="2_bo1nx"]
-[ext_resource type="PackedScene" uid="uid://cmu1yo67fxsfd" path="res://Scenes/enemy.tscn" id="4_jjvhh"]
+[ext_resource type="PackedScene" uid="uid://bxutx7jebrvvy" path="res://Scenes/enemy.tscn" id="4_jjvhh"]
 [ext_resource type="PackedScene" uid="uid://55k24d1pdrep" path="res://Scenes/holywater.tscn" id="5_kry3j"]
 
 [node name="Main" type="Node2D" unique_id=182666557]

@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cct14vp3xflha" path="res://Scripts/player.gd" id="1_v0iea"]
 [ext_resource type="Script" uid="uid://cbngknfswjmwb" path="res://Scripts/hitbox.gd" id="2_cvnsp"]
 [ext_resource type="Script" uid="uid://dukrtybqnv0q" path="res://Scripts/hurtbox.gd" id="3_6t5aa"]
+[ext_resource type="Script" uid="uid://c6ujp5p4iundt" path="res://Scripts/aim.gd" id="4_vgqql"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_s3x7s"]
 size = Vector2(58.5, 58)
@@ -32,6 +33,48 @@ color = Color(0, 0.7411765, 1, 1)
 position = Vector2(0, -30)
 shape = SubResource("RectangleShape2D_s3x7s")
 
+[node name="HeadNudge" type="Node" parent="." unique_id=220295729]
+
+[node name="Left_HeadNudge" type="RayCast2D" parent="HeadNudge" unique_id=239806407]
+position = Vector2(-31, -64)
+target_position = Vector2(0, -5)
+hit_from_inside = true
+
+[node name="Left_HeadNudge2" type="RayCast2D" parent="HeadNudge" unique_id=2005970006]
+position = Vector2(-26, -64)
+target_position = Vector2(0, -5)
+hit_from_inside = true
+
+[node name="Right_HeadNudge" type="RayCast2D" parent="HeadNudge" unique_id=712322597]
+position = Vector2(31, -64)
+target_position = Vector2(0, -5)
+hit_from_inside = true
+
+[node name="Right_HeadNudge2" type="RayCast2D" parent="HeadNudge" unique_id=1216884719]
+position = Vector2(26, -64)
+target_position = Vector2(0, -5)
+hit_from_inside = true
+
+[node name="Right_LedgeHop" type="RayCast2D" parent="HeadNudge" unique_id=1378355165]
+position = Vector2(32, -4)
+target_position = Vector2(5, 0)
+hit_from_inside = true
+
+[node name="Right_LedgeHop2" type="RayCast2D" parent="HeadNudge" unique_id=993399588]
+position = Vector2(32, -15)
+target_position = Vector2(5, 0)
+hit_from_inside = true
+
+[node name="Left_LedgeHop" type="RayCast2D" parent="HeadNudge" unique_id=1764851016]
+position = Vector2(-31, -4)
+target_position = Vector2(-5, 0)
+hit_from_inside = true
+
+[node name="Left_LedgeHop2" type="RayCast2D" parent="HeadNudge" unique_id=1869084693]
+position = Vector2(-31, -15)
+target_position = Vector2(-5, 0)
+hit_from_inside = true
+
 [node name="CoyoteTimer" type="Timer" parent="." unique_id=1381575684]
 wait_time = 0.5
 one_shot = true
@@ -39,46 +82,6 @@ one_shot = true
 [node name="JumpBufferTimer" type="Timer" parent="." unique_id=617784461]
 wait_time = 0.12
 one_shot = true
-
-[node name="Left_HeadNudge" type="RayCast2D" parent="." unique_id=239806407]
-position = Vector2(-31, -64)
-target_position = Vector2(0, -5)
-hit_from_inside = true
-
-[node name="Left_HeadNudge2" type="RayCast2D" parent="." unique_id=2005970006]
-position = Vector2(-26, -64)
-target_position = Vector2(0, -5)
-hit_from_inside = true
-
-[node name="Right_HeadNudge" type="RayCast2D" parent="." unique_id=712322597]
-position = Vector2(31, -64)
-target_position = Vector2(0, -5)
-hit_from_inside = true
-
-[node name="Right_HeadNudge2" type="RayCast2D" parent="." unique_id=1216884719]
-position = Vector2(26, -64)
-target_position = Vector2(0, -5)
-hit_from_inside = true
-
-[node name="Right_LedgeHop" type="RayCast2D" parent="." unique_id=1378355165]
-position = Vector2(32, -4)
-target_position = Vector2(5, 0)
-hit_from_inside = true
-
-[node name="Right_LedgeHop2" type="RayCast2D" parent="." unique_id=993399588]
-position = Vector2(32, -15)
-target_position = Vector2(5, 0)
-hit_from_inside = true
-
-[node name="Left_LedgeHop" type="RayCast2D" parent="." unique_id=1764851016]
-position = Vector2(-31, -4)
-target_position = Vector2(-5, 0)
-hit_from_inside = true
-
-[node name="Left_LedgeHop2" type="RayCast2D" parent="." unique_id=1869084693]
-position = Vector2(-31, -15)
-target_position = Vector2(-5, 0)
-hit_from_inside = true
 
 [node name="DashTimer" type="Timer" parent="." unique_id=737397080]
 wait_time = 0.2
@@ -115,5 +118,9 @@ position = Vector2(0, -30.999998)
 rotation = 1.581742
 shape = SubResource("CapsuleShape2D_3q5lw")
 
+[node name="Aim" type="Node2D" parent="." unique_id=1254352124]
+script = ExtResource("4_vgqql")
+
 [connection signal="timeout" from="DashTimer" to="." method="_on_dash_timer_timeout"]
 [connection signal="timeout" from="DashCoolDownTimer" to="." method="_on_dash_cool_down_timer_timeout"]
+[connection signal="released" from="Aim" to="." method="_on_aim_released"]

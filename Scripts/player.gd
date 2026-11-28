@@ -9,6 +9,7 @@ extends CharacterBody2D
 @onready var DashCoolDownTimer: Timer = $DashCoolDownTimer
 
 @onready var SlamHitBox: HitBox = $SlamHitBox
+
 @onready var SlamShape: CollisionShape2D = $SlamHitBox/CollisionShape2D
 
 @onready var visual: ColorRect = $ColorRect # Change to Sprite2D when assets come in!
@@ -38,14 +39,14 @@ const PLUNGE_START_SPEED: float = 1250.0
 
 const PLUNGE_MIN_IMPACT_VY: float = 1550.0
 const PLUNGE_LAND_GLIDE_SPEED: float = 400.0
-const PLUNGE_MICRO_HOP_VELOCITY: float = -400.0
+const PLUNGE_MICRO_HOP_VELOCITY: float = -500.0
 
 const MAX_CHARGETIME: float = 0.5
 const CHARGE_JUMP_MULTIPLIER: float = 1.35
 
 const DASH_SPEED = 1000.0
-const DASH_ARC_VELOCITY = -300.0
-const AIR_DASH_ARC_VELOCITY = -140.0
+const DASH_ARC_VELOCITY = -500.0
+const AIR_DASH_ARC_VELOCITY = -240.0
 
 # ==============================================================================
 # EXPORTED TUNING VARIABLES
@@ -65,6 +66,8 @@ const AIR_DASH_ARC_VELOCITY = -140.0
 @export var deceleration: float = 1750.0
 @export var air_acceleration: float = 1500.0
 @export var air_deceleration: float = 850.0
+
+@export var transition_jump: float = -500.0
 
 @export_group("Combat & Blessing Stats")
 @export var max_hp: float = 100.0
@@ -113,8 +116,8 @@ var mass_scale: float = 1.0
 func _physics_process(delta: float) -> void:
 	
 	#boomerang test
-	if Input.is_action_just_pressed("throw_recall"): # Left Click
-		set_boomerang_out(not is_boomerang_out)
+	#if Input.is_action_just_pressed("throw_recall"): # Left Click
+		#set_boomerang_out(not is_boomerang_out)
 	
 	var x_input: float = get_x_input()
 	
@@ -330,10 +333,10 @@ func handle_corner_correction() -> void:
 	#Head Nudge
 	if velocity.y < jump_height / 2.0:
 		var head_collision: Array = [
-			$Left_HeadNudge.is_colliding(),
-			$Left_HeadNudge2.is_colliding(),
-			$Right_HeadNudge.is_colliding(),
-			$Right_HeadNudge2.is_colliding()
+			$HeadNudge/Left_HeadNudge.is_colliding(),
+			$HeadNudge/Left_HeadNudge2.is_colliding(),
+			$HeadNudge/Right_HeadNudge.is_colliding(),
+			$HeadNudge/Right_HeadNudge2.is_colliding()
 		]
 		if head_collision.count(true) == 1:
 			if head_collision[0]:
@@ -344,9 +347,9 @@ func handle_corner_correction() -> void:
 	# Ledge Hop
 	if is_on_wall() and velocity.y > -120.0 and velocity.y < -20.0 and abs(velocity.x) > 15.0:
 		var ledge_hop_vy: float = jump_height / 2.2
-		if $Left_LedgeHop.is_colliding() and !$Left_LedgeHop2.is_colliding() and velocity.x < 0:
+		if $HeadNudge/Left_LedgeHop.is_colliding() and !$HeadNudge/Left_LedgeHop2.is_colliding() and velocity.x < 0:
 			velocity.y = min(velocity.y, ledge_hop_vy)
-		if $Right_LedgeHop.is_colliding() and !$Right_LedgeHop2.is_colliding() and velocity.x > 0:
+		if $HeadNudge/Right_LedgeHop.is_colliding() and !$HeadNudge/Right_LedgeHop2.is_colliding() and velocity.x > 0:
 			velocity.y = min(velocity.y, ledge_hop_vy)
 
 
@@ -474,7 +477,7 @@ func update_squash_and_stretch(delta: float) -> void:
 	#Flashes white and cools off to show dash cooldown
 	if not $DashCoolDownTimer.is_stopped():
 		var progress: float = $DashCoolDownTimer.time_left / $DashCoolDownTimer.wait_time
-		var flash_color = base_color.lerp(Color.WHITE, 0.5)
+		var flash_color = base_color.lerp(Color.WHITE, 0.7)
 		visual.color = base_color.lerp(flash_color, progress)
 	else:
 		visual.color = base_color
@@ -509,4 +512,15 @@ func spawn_trail_ghost() -> void: #TEMPORARY: Ghost trail for high-speed prototy
 func set_boomerang_out(out: bool) -> void:
 	is_boomerang_out = out
 	mass_scale = 0.75 if out else 1.0
+	
+	velocity.y = transition_jump
+	
 	$CollisionShape2D.scale = Vector2.ONE * mass_scale
+	visual.scale = Vector2.ONE * mass_scale
+
+
+
+func _on_aim_released(vector: Variant) -> void:
+	if is_boomerang_out or vector.length() < 5.0:
+		return
+	set_boomerang_out(true)
