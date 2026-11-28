@@ -3,6 +3,8 @@ extends CharacterBody2D
 # ==============================================================================
 # NODES & CONSTANTS
 # ==============================================================================
+const BOOMERANG_SCENE: PackedScene = preload("res://Scenes/boomerang.tscn")
+
 @onready var CoyoteTimer: Timer = $CoyoteTimer
 @onready var JumpBufferTimer: Timer = $JumpBufferTimer
 @onready var PlungeLockTimer: Timer = $PlungeLockTimer
@@ -111,6 +113,8 @@ var has_air_dashed: bool = false
 var is_boomerang_out: bool = false
 var mass_scale: float = 1.0
 
+var active_boomerang: Node2D = null
+
 #endregion
 
 func _physics_process(delta: float) -> void:
@@ -188,6 +192,7 @@ func handle_dash() -> void:
 		is_plunging = false
 		can_dash = false
 		SlamShape.disabled = true
+		SlamHitBox.reset_hits()
 		
 		if was_grounded and is_running:
 			velocity.y = DASH_ARC_VELOCITY
@@ -320,6 +325,7 @@ func handle_verticle_movement(delta: float, x_input: float) -> void:
 	if is_on_wall() and velocity.y > 0.0 and x_input != 0.0:
 		is_plunging = false
 		SlamShape.disabled = true
+		SlamHitBox.reset_hits()
 		look_dir_x = -sign(wall_normal_x)
 		velocity.y = min(velocity.y + gravity_wall * delta, max_wall_slide_speed)
 	elif (can_start_plunge or is_plunging) and not is_on_wall():
@@ -360,6 +366,7 @@ func start_charged_jump() -> void:
 	apply_squash_stretch(Vector2(0.70, 1.35) * mass_scale)
 
 func apply_plunge(delta) -> void:
+	SlamHitBox.reset_hits()
 	SlamShape.disabled = false
 	is_plunging = true
 	has_plunged = true
@@ -391,6 +398,7 @@ func handle_landing_effects(was_grounded: bool, pre_land_vy: float, x_input: flo
 			is_plunging = false
 			has_plunged = true # Blocks S-spam during the tiny hop
 			SlamShape.disabled = true
+			SlamHitBox.reset_hits()
 			
 			if pre_land_vy > PLUNGE_MIN_IMPACT_VY:
 				var glide_dir: float = sign(x_input) if x_input != 0.0 else look_dir_x
@@ -511,16 +519,32 @@ func spawn_trail_ghost() -> void: #TEMPORARY: Ghost trail for high-speed prototy
 #===============================================================================
 func set_boomerang_out(out: bool) -> void:
 	is_boomerang_out = out
-	mass_scale = 0.75 if out else 1.0
+	mass_scale = 0.7 if out else 1.0
 	
 	velocity.y = transition_jump
 	
 	$CollisionShape2D.scale = Vector2.ONE * mass_scale
 	visual.scale = Vector2.ONE * mass_scale
 
-
-
 func _on_aim_released(vector: Variant) -> void:
 	if is_boomerang_out or vector.length() < 5.0:
 		return
 	set_boomerang_out(true)
+	
+	var boom := BOOMERANG_SCENE.instantiate()
+	get_parent().add_child(boom)
+	boom.throw(self, vector, $Aim.maximum_length) 
+	active_boomerang = boom
+
+func _trigger_plunge_slam() -> void:
+	SlamHitBox.reset_hits()
+	SlamShape.disabled = false
+	
+	await get_tree().physics_frame
+	for area in SlamHitBox.get_overlapping_areas():
+		if area is HurtBox and SlamHitBox.can_hit(area.owner):
+			if area.owner.has_method("take_damage"):
+				area.owner.take_damage(SlamHitBox.damage)
+				
+	await get_tree().create_timer(0.12).timeout
+	SlamShape.disabled = true

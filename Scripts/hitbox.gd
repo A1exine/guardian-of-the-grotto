@@ -1,10 +1,7 @@
 class_name HitBox
 extends Area2D
 
-@export var damage: float = 40
-@export var knockback_force: float = 450.0
-@export var is_slam: bool = false
-@export var applies_slime: bool = false
+@export var damage: float = 15
 
 var hit_targets: Array[Node] = []
 

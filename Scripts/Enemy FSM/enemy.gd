@@ -6,9 +6,11 @@ extends Node2D
 @export var water_steal: float = 5.0
 @export var is_slimed: bool = false
 
-
-func take_damage(amount: int) -> void:
-	print("Damage: ", amount)
+func take_damage(amount: float) -> void:
+	enemy_hp -= amount
+	print("Took ", amount, " damage | Remaining HP: ", enemy_hp)
+	if enemy_hp <= 0.0:
+		queue_free()
 
 var state_machine: StateMachine
 

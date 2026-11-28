@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dcwsuael6p5c1"]
 
 [ext_resource type="Script" uid="uid://cct14vp3xflha" path="res://Scripts/player.gd" id="1_v0iea"]
-[ext_resource type="Script" uid="uid://cbngknfswjmwb" path="res://Scripts/hitbox.gd" id="2_cvnsp"]
+[ext_resource type="Script" uid="uid://djgumcwywivby" path="res://Scripts/boomerang_hit_box.tscn.gd" id="2_vgqql"]
 [ext_resource type="Script" uid="uid://dukrtybqnv0q" path="res://Scripts/hurtbox.gd" id="3_6t5aa"]
 [ext_resource type="Script" uid="uid://c6ujp5p4iundt" path="res://Scripts/aim.gd" id="4_vgqql"]
 
@@ -98,7 +98,8 @@ one_shot = true
 [node name="SlamHitBox" type="Area2D" parent="." unique_id=1062796385]
 collision_layer = 8
 collision_mask = 64
-script = ExtResource("2_cvnsp")
+script = ExtResource("2_vgqql")
+damage = 40.0
 metadata/_custom_type_script = "uid://cbngknfswjmwb"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SlamHitBox" unique_id=1410678000]
