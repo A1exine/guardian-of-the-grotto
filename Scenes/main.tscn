@@ -1,70 +1,88 @@
 [gd_scene format=3 uid="uid://brt2qqy8kc2pa"]
 
+[ext_resource type="Texture2D" uid="uid://bpo84c3aedcy6" path="res://Assets/guardian of the grotto bg TEMP.png" id="1_8gbba"]
 [ext_resource type="PackedScene" uid="uid://dcwsuael6p5c1" path="res://Scenes/player.tscn" id="1_jjgbg"]
 [ext_resource type="Script" uid="uid://74uombinuvf0" path="res://Scripts/camera_2d.gd" id="2_8gbba"]
-[ext_resource type="PackedScene" uid="uid://ch3s100mqvek2" path="res://Scenes/testplatform.tscn" id="2_bo1nx"]
 [ext_resource type="PackedScene" uid="uid://bxutx7jebrvvy" path="res://Scenes/enemy.tscn" id="4_jjvhh"]
-[ext_resource type="PackedScene" uid="uid://55k24d1pdrep" path="res://Scenes/holywater.tscn" id="5_kry3j"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_s3x7s"]
+size = Vector2(2205, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3q5lw"]
+size = Vector2(21, 1292)
 
 [node name="Main" type="Node2D" unique_id=182666557]
 
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=465606068]
+position = Vector2(1101, 651)
+texture = ExtResource("1_8gbba")
+
 [node name="player" parent="." unique_id=1327922490 instance=ExtResource("1_jjgbg")]
-position = Vector2(96, 491)
+position = Vector2(310, 1177)
 jump_height = -1000.0
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=439383242 node_paths=PackedStringArray("player")]
-position = Vector2(726, 218)
-zoom = Vector2(0.75, 0.75)
+position = Vector2(1098, 730)
+zoom = Vector2(0.6, 0.6)
 process_callback = 0
 position_smoothing_enabled = true
 script = ExtResource("2_8gbba")
 player = NodePath("../player")
 follow_strength = 0.05
 
-[node name="Test Area" type="Node" parent="." unique_id=1933469833]
+[node name="test" type="Node" parent="." unique_id=924266016]
 
-[node name="StaticBody2D" parent="Test Area" unique_id=290576700 instance=ExtResource("2_bo1nx")]
-position = Vector2(-10, 620)
+[node name="StaticBody2D" type="StaticBody2D" parent="test" unique_id=1115235572]
 
-[node name="StaticBody2D2" parent="Test Area" unique_id=371011298 instance=ExtResource("2_bo1nx")]
-position = Vector2(478, 620)
+[node name="ColorRect" type="ColorRect" parent="test/StaticBody2D" unique_id=2126211942]
+offset_right = 2199.0
+offset_bottom = 19.0
+metadata/_edit_use_anchors_ = true
 
-[node name="StaticBody2D9" parent="Test Area" unique_id=958455630 instance=ExtResource("2_bo1nx")]
-position = Vector2(-12, -350)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="test/StaticBody2D" unique_id=1820951586]
+position = Vector2(1100.5, 11)
+shape = SubResource("RectangleShape2D_s3x7s")
 
-[node name="StaticBody2D10" parent="Test Area" unique_id=1303226135 instance=ExtResource("2_bo1nx")]
-position = Vector2(458, -353)
+[node name="StaticBody2D2" type="StaticBody2D" parent="test" unique_id=1458086971]
+position = Vector2(0, 1209)
 
-[node name="StaticBody2D11" parent="Test Area" unique_id=4976675 instance=ExtResource("2_bo1nx")]
-position = Vector2(958, -348)
+[node name="ColorRect" type="ColorRect" parent="test/StaticBody2D2" unique_id=194429764]
+offset_right = 2199.0
+offset_bottom = 19.0
+metadata/_edit_use_anchors_ = true
 
-[node name="StaticBody2D3" parent="Test Area" unique_id=1548480964 instance=ExtResource("2_bo1nx")]
-position = Vector2(961, 620)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="test/StaticBody2D2" unique_id=2069693418]
+position = Vector2(1100.5, 11)
+shape = SubResource("RectangleShape2D_s3x7s")
 
-[node name="StaticBody2D6" parent="Test Area" unique_id=306611284 instance=ExtResource("2_bo1nx")]
-position = Vector2(955, 470)
+[node name="StaticBody2D3" type="StaticBody2D" parent="test" unique_id=1836324853]
 
-[node name="StaticBody2D7" parent="Test Area" unique_id=270028176 instance=ExtResource("2_bo1nx")]
-position = Vector2(1453, 145)
-rotation = 1.5707964
+[node name="ColorRect" type="ColorRect" parent="test/StaticBody2D3" unique_id=904569411]
+offset_left = -8.0
+offset_right = 13.0
+offset_bottom = 1281.0
 
-[node name="StaticBody2D5" parent="Test Area" unique_id=1781296982 instance=ExtResource("2_bo1nx")]
-position = Vector2(-10, -337)
-rotation = 1.5707964
+[node name="CollisionShape2D" type="CollisionShape2D" parent="test/StaticBody2D3" unique_id=1039165710]
+position = Vector2(2.5, 646)
+shape = SubResource("RectangleShape2D_3q5lw")
 
-[node name="StaticBody2D4" parent="Test Area" unique_id=1083763558 instance=ExtResource("2_bo1nx")]
-position = Vector2(-10, 143)
-rotation = 1.5707964
+[node name="StaticBody2D4" type="StaticBody2D" parent="test" unique_id=442923580]
+position = Vector2(2189, 0)
 
-[node name="StaticBody2D8" parent="Test Area" unique_id=1200457767 instance=ExtResource("2_bo1nx")]
-position = Vector2(1452, -322)
-rotation = 1.5707964
+[node name="ColorRect" type="ColorRect" parent="test/StaticBody2D4" unique_id=1014156954]
+offset_left = -8.0
+offset_right = 13.0
+offset_bottom = 1281.0
 
-[node name="Enemy" parent="." unique_id=354858980 instance=ExtResource("4_jjvhh")]
-position = Vector2(708, 621)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="test/StaticBody2D4" unique_id=1912185833]
+position = Vector2(2.5, 646)
+shape = SubResource("RectangleShape2D_3q5lw")
 
-[node name="Enemy2" parent="." unique_id=500817594 instance=ExtResource("4_jjvhh")]
-position = Vector2(450, 619)
+[node name="Enemy" parent="." unique_id=500817594 instance=ExtResource("4_jjvhh")]
+position = Vector2(732, 1206)
 
-[node name="Holy Water" parent="." unique_id=1090232340 instance=ExtResource("5_kry3j")]
-position = Vector2(397, 604)
+[node name="Enemy2" parent="." unique_id=523334925 instance=ExtResource("4_jjvhh")]
+position = Vector2(1040, 1204)
+
+[node name="Enemy3" parent="." unique_id=1587229655 instance=ExtResource("4_jjvhh")]
+position = Vector2(1311, 1206)

@@ -12,7 +12,12 @@ corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6o8me"]
-bg_color = Color(0.09803922, 0.09803922, 0.09803922, 0.27450982)
+bg_color = Color(0.09803922, 0.09803922, 0.09803922, 0)
+border_width_left = 5
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 5
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
@@ -25,7 +30,7 @@ shadow_color = Color(0, 0, 0, 0.27450982)
 shadow_offset = Vector2(0, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tki8n"]
-bg_color = Color(0.3779188, 0.3779189, 0.37791875, 1)
+bg_color = Color(0.3475254, 0.6807322, 0.7602572, 1)
 corner_radius_top_left = 5
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
@@ -35,10 +40,11 @@ corner_radius_bottom_left = 5
 z_index = 1
 offset_right = 103.0
 offset_bottom = 4.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 16
 theme_override_styles/background = SubResource("StyleBoxEmpty_is08s")
 theme_override_styles/fill = SubResource("StyleBoxFlat_be1h7")
 value = 60.0
-show_percentage = false
 script = ExtResource("1_bgtl0")
 
 [node name="DamageBar" type="ProgressBar" parent="." unique_id=871149199]
@@ -54,6 +60,20 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_tki8n")
 value = 80.0
 show_percentage = false
 
+[node name="TempHPBar" type="ProgressBar" parent="." unique_id=1000160022]
+z_index = -1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_tki8n")
+value = 90.0
+show_percentage = false
+
 [node name="Timer" type="Timer" parent="." unique_id=1134563986]
 wait_time = 0.4
 one_shot = true
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

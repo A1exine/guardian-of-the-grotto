@@ -1,4 +1,5 @@
 extends CharacterBody2D
+signal died
 
 #region VARIABLES
 # ==============================================================================
@@ -12,11 +13,13 @@ const BOOMERANG_SCENE: PackedScene = preload("res://Scenes/boomerang.tscn")
 @onready var DashCoolDownTimer: Timer = $DashCoolDownTimer
 
 @onready var SlamHitBox: HitBox = $SlamHitBox
-
 @onready var SlamShape: CollisionShape2D = $SlamHitBox/CollisionShape2D
 
 @onready var visual: Node2D = $Visual
 var base_visual_scale: Vector2 = Vector2.ONE
+
+@onready var hp_bar: ProgressBar = $CanvasLayer/DroppyHP
+
 
 const BASE_SPEED: float = 400.0
 const RUN_SPEED: float = 800.0
@@ -62,7 +65,7 @@ const AIR_DASH_ARC_VELOCITY = -240.0
 @export var gravity_wall: float = 250.0
 @export var max_fall_speed: float = 1400.0
 @export var max_wall_slide_speed: float = 180.0
-@export var wall_jump_push_force: float = 280.0
+@export var wall_jump_push_force: float = 480.0
 @export var fall_multiplier: float = 1.55
 
 @export var acceleration: float = 2100.0
@@ -75,6 +78,7 @@ const AIR_DASH_ARC_VELOCITY = -240.0
 @export_group("Combat & Blessing Stats")
 @export var max_hp: float = 100.0
 @export var current_hp: float = 100.0
+@export var boomerang_hp_cost: float = 12.0
 @export var slam_damage: float = 40.0
 @export var slam_radius_mult: float = 1.0
 @export var has_kinetic_rebound: bool = false
@@ -115,13 +119,21 @@ var is_boomerang_out: bool = false
 var mass_scale: float = 1.0
 
 var active_boomerang: Node2D = null
+var temp_spent_hp: float = 0.0
+
+var is_alive: bool = true
 
 #endregion
 
 func _ready() -> void:
 	base_visual_scale = visual.scale
+	if hp_bar:
+		hp_bar.init_health(max_hp, current_hp)
 
 func _physics_process(delta: float) -> void:
+	
+	if not is_alive:
+		return
 	
 	#EXPRESSIONS AND VISUALS
 	visual.update_state(
@@ -253,7 +265,6 @@ func handle_jumps() -> void:
 		has_plunged = false
 		is_wall_jumping = false
 		
-		
 		start_charged_jump()
 		
 		JumpBufferTimer.stop()
@@ -274,8 +285,8 @@ func handle_jumps() -> void:
 
 func handle_horizontal_movement(delta: float, x_input: float) -> void:
 	
-	var speed_multiplier: float = 1.25 if is_boomerang_out else 1.0
-	var jump_multiplier: float = 1.15 if is_boomerang_out else 1.0
+	var speed_multiplier: float = 1.5 if is_boomerang_out else 1.0
+	var jump_multiplier: float = 1.25 if is_boomerang_out else 1.0
 
 	current_speed = RUN_SPEED * speed_multiplier
 	jump_height = RUN_JUMP_HEIGHT * jump_multiplier
@@ -299,7 +310,6 @@ func handle_horizontal_movement(delta: float, x_input: float) -> void:
 		velocity.x = move_toward(velocity.x, x_input * current_speed, accel * turn_boost * delta)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, decel * delta)
-		velocity.x = clamp(velocity.x, -max_speed, max_speed)
 	velocity.x = clamp(velocity.x, -max_speed, max_speed)
 	
 func handle_verticle_movement(delta: float, x_input: float) -> void:
@@ -382,7 +392,7 @@ func apply_plunge(delta) -> void:
 		
 	var plunge_gravity: float = gravity_normal * fall_multiplier * FAST_FALL_MULTIPLIER
 	velocity.y = min(velocity.y + plunge_gravity * delta, MAX_FAST_FALL_SPEED)
-	visual.scale = visual.scale.lerp(Vector2(0.75, 1.30), 12.0 * delta)
+	visual.scale = visual.scale.lerp(base_visual_scale * Vector2(0.75, 1.30) * mass_scale, 12.0 * delta)
 	
 func handle_landing_effects(was_grounded: bool, pre_land_vy: float, x_input: float) -> void:
 	if is_on_floor() and not was_grounded:
@@ -454,12 +464,12 @@ func apply_squash_stretch(new_scale: Vector2) -> void:
 	visual.scale = base_visual_scale * new_scale * mass_scale
 
 func update_squash_and_stretch(delta: float) -> void:
-	var target_scale: Vector2 = Vector2.ONE * mass_scale
+	var target_scale: Vector2 = base_visual_scale * mass_scale
 	var is_on_wall_air: bool = not is_on_floor() and (is_on_wall() or wall_contact_coyote > 0.0 or wall_jump_lock > 0.0)
 	var is_wall_sliding: bool = is_on_wall() and not is_on_floor() and velocity.y > 0.0 and get_x_input() != 0.0
 	
 	if is_on_floor() and get_x_input() == 0.0 and abs(velocity.x) > 150.0 and not is_dashing:
-		target_scale = Vector2(1.16, 0.86) * mass_scale
+		target_scale = base_visual_scale * Vector2(1.16, 0.86) * mass_scale
 	
 	var speed_ratio: float = clamp(abs(velocity.x) / RUN_SPEED, 0.0, 1.2)
 	if speed_ratio > 0.05 and not is_dashing and not is_plunging and not is_on_wall_air:
@@ -484,10 +494,10 @@ func update_squash_and_stretch(delta: float) -> void:
 	var rot_weight: float = 1.0 - exp(-22.0 * delta)
 	visual.rotation = lerp_angle(visual.rotation, target_rotation, rot_weight)
 	
-	var half_h: float = 50.0 * mass_scale
+	var half_h: float = 50.0 * base_visual_scale.y * mass_scale
 	visual.position = Vector2(-sin(visual.rotation) * half_h, (cos(visual.rotation) - 1.0) * half_h)
 	
-	#Flashes white and cools off to show dash cooldown
+	# Flashes white and cools off to show dash cooldown
 	if not $DashCoolDownTimer.is_stopped():
 		var progress: float = $DashCoolDownTimer.time_left / $DashCoolDownTimer.wait_time
 		var flash_tint := Color(1.8, 1.8, 1.8, 1.0)
@@ -527,6 +537,9 @@ func set_boomerang_out(out: bool) -> void:
 	is_boomerang_out = out
 	mass_scale = 0.8 if out else 1.0
 	
+	if not out and visual.has_method("trigger_happy"):
+		visual.trigger_happy(0.6)
+	
 	velocity.y = transition_jump
 	
 	$CollisionShape2D.scale = Vector2.ONE * mass_scale
@@ -554,3 +567,69 @@ func _trigger_plunge_slam() -> void:
 				
 	await get_tree().create_timer(0.12).timeout
 	SlamShape.disabled = true
+
+func take_damage(amount: float) -> void:
+	if current_hp <= 0.0:
+		return
+		
+	current_hp = max(0.0, current_hp - amount)
+	if hp_bar:
+		hp_bar.health = current_hp
+		
+	if visual.has_method("trigger_hurt"):
+		visual.trigger_hurt(0.4)
+		
+	if current_hp <= 0.0:
+		_die()
+
+func heal(amount: float) -> void:
+	# Cap healing so current_hp + temp_spent_hp never exceeds max_hp
+	var max_allowed := max_hp - temp_spent_hp
+	current_hp = min(max_allowed, current_hp + amount)
+	if hp_bar:
+		hp_bar.health = current_hp
+
+# Call this when throwing the boomerang
+func spend_temp_hp_for_throw() -> void:
+	# Non-lethal: always leave Droppy with at least 1.0 HP
+	var actual_cost: float = min(boomerang_hp_cost, max(0.0, current_hp - 1.0))
+	current_hp -= actual_cost
+	temp_spent_hp = actual_cost
+	
+	if hp_bar:
+		hp_bar.temp_spent_hp = temp_spent_hp
+		hp_bar.health = current_hp
+
+# Call this when catching the boomerang:
+# catch_success = true for Perfect/Good catch (refunds temp HP)
+# catch_success = false for Missed catch (forfeits temp HP and triggers damage trail)
+func resolve_boomerang_catch(catch_success: bool) -> void:
+	if catch_success:
+		current_hp = min(max_hp, current_hp + temp_spent_hp)
+	
+	temp_spent_hp = 0.0
+	if hp_bar:
+		hp_bar.temp_spent_hp = 0.0
+		hp_bar.health = current_hp
+
+func _die() -> void:
+	if not is_alive:
+		return
+	is_alive = false
+	velocity = Vector2.ZERO
+	
+	SlamShape.set_deferred("disabled", true)
+	if has_node("HurtBox/CollisionShape2D"):
+		$HurtBox/CollisionShape2D.set_deferred("disabled", true)
+	
+	# Clean up active boomerang if one is flying
+	if is_instance_valid(active_boomerang):
+		active_boomerang.queue_free()
+		active_boomerang = null
+	
+	# Play hurt/closed eyes and squish flat into a puddle
+	if visual.has_method("trigger_hurt"):
+		visual.trigger_hurt(999.0)
+	apply_squash_stretch(Vector2(1.45, 0.55))
+	
+	died.emit()

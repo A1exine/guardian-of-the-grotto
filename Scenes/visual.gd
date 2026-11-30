@@ -6,7 +6,7 @@ extends Node2D
 
 var hurt_timer: float = 0.0
 var happy_timer: float = 0.0
-var blink_timer: float = 0.0
+#var blink_timer: float = 0.0
 
 func _process(delta: float) -> void:
 	if hurt_timer > 0.0:
@@ -20,8 +20,8 @@ func trigger_hurt(duration: float = 0.4) -> void:
 func trigger_happy(duration: float = 0.6) -> void:
 	happy_timer = duration
 
-func blink(duration: float = 0.05) -> void:
-	blink_timer = duration
+#func blink(duration: float = 0.05) -> void:
+	#blink_timer = duration
 
 func update_state(
 	look_dir: int,
@@ -42,6 +42,8 @@ func update_state(
 		target_anim = "happy"
 	elif is_aiming:
 		target_anim = "meh"
+	elif is_dashing:
+		target_anim = "closed"
 	#elif is_airborne:
 		#target_anim = "closed"
 		#if blink_timer > 0.0:

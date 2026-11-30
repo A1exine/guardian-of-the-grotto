@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dukrtybqnv0q" path="res://Scripts/hurtbox.gd" id="1_7k104"]
 [ext_resource type="Script" uid="uid://d022qb7etpdfu" path="res://Scripts/Enemy FSM/enemy.gd" id="1_afpow"]
 [ext_resource type="Script" uid="uid://dm0lns04hpj6s" path="res://Scripts/Enemy FSM/state_machine.gd" id="3_afpow"]
+[ext_resource type="PackedScene" uid="uid://dn0xpq1uvi0hv" path="res://Scenes/UI/enemy_hp.tscn" id="4_287tu"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_s3x7s"]
 size = Vector2(64, 101)
@@ -37,3 +38,9 @@ shape = SubResource("RectangleShape2D_3q5lw")
 
 [node name="StateMachine" type="Node" parent="." unique_id=1846037688]
 script = ExtResource("3_afpow")
+
+[node name="EnemyHP" parent="." unique_id=511356683 instance=ExtResource("4_287tu")]
+offset_left = -52.0
+offset_top = -128.0
+offset_right = 51.0
+offset_bottom = -118.0

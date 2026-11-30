@@ -87,7 +87,7 @@ func boomerang_return(delta: float) -> void:
 		return
 		
 	return_time += delta
-	var urgency: float = clampf(return_time / 0.8, 0.0, 1.0)
+	var urgency: float = clampf(return_time / 1.5, 0.0, 1.0)
 	var current_return_speed: float = lerpf(return_speed, return_speed * 2.0, urgency)
 	var current_return_accel: float = lerpf(return_accel, return_accel * 4.0, urgency)
 	

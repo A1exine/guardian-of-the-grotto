@@ -34,7 +34,7 @@ metadata/_custom_type_script = "uid://cbngknfswjmwb"
 shape = SubResource("CircleShape2D_l78km")
 
 [node name="Timer" type="Timer" parent="." unique_id=1521247915]
-wait_time = 0.8
+wait_time = 1.5
 one_shot = true
 
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
