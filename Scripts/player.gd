@@ -1,4 +1,5 @@
 extends CharacterBody2D
+
 #region VARIABLES
 # ==============================================================================
 # NODES & CONSTANTS
@@ -96,7 +97,6 @@ var is_tweening_scale: bool = false
 var scale_tween: Tween
 
 var is_plunging: bool = false
-var is_running: bool = false
 var is_jumping_windup: bool = false
 
 var has_jumped: bool = false
@@ -179,7 +179,6 @@ func update_facing_direction(x_input: float) -> void:
 		look_dir_x = sign(x_input)
 
 func handle_dash() -> void:
-	
 	is_jumping_windup = false
 	
 	if Input.is_action_just_pressed("dash") and can_dash and (is_on_floor() or not has_air_dashed):
@@ -194,7 +193,7 @@ func handle_dash() -> void:
 		SlamShape.disabled = true
 		SlamHitBox.reset_hits()
 		
-		if was_grounded and is_running:
+		if was_grounded:
 			velocity.y = DASH_ARC_VELOCITY
 			coyote_time_activated = true
 			CoyoteTimer.stop()
@@ -239,12 +238,8 @@ func handle_jumps() -> void:
 		has_jumped = true
 		has_plunged = false
 		
-		if is_running:
-			start_charged_jump()
-		else:
-			apply_squash_stretch(Vector2(0.72, 1.32))
-			velocity.y = jump_height
-			PlungeLockTimer.start(0.08)
+		
+		start_charged_jump()
 		
 		JumpBufferTimer.stop()
 		CoyoteTimer.stop()
@@ -266,28 +261,21 @@ func handle_horizontal_movement(delta: float, x_input: float) -> void:
 	var speed_multiplier: float = 1.25 if is_boomerang_out else 1.0
 	var jump_multiplier: float = 1.15 if is_boomerang_out else 1.0
 
-	is_running = Input.is_action_pressed("run")
-	current_speed = (RUN_SPEED if is_running else BASE_SPEED) * speed_multiplier
-	jump_height = (RUN_JUMP_HEIGHT if is_running else BASE_JUMP) * jump_multiplier
+	current_speed = RUN_SPEED * speed_multiplier
+	jump_height = RUN_JUMP_HEIGHT * jump_multiplier
 	
 	if is_dashing:
 		velocity.x = look_dir_x * (current_speed + 250.0)
 		return
 	
 	#Acceleration
-	var accel: float = acceleration if is_on_floor() else air_acceleration
-	var decel: float = deceleration if is_on_floor() else air_deceleration
-	
+	var accel: float = (acceleration if is_on_floor() else air_acceleration) * 1.75
+	var decel: float = (deceleration * 0.8) if is_on_floor() else air_deceleration
+
 	if is_boomerang_out:
 		accel *= 1.3
 		decel *= 1.6
-	
-	if is_running:
-		accel *= 1.75
-		if is_on_floor():
-			decel *= 0.8
-				
-		
+
 	if wall_jump_lock > 0.0:
 		velocity.x = move_toward(velocity.x, x_input * current_speed, (accel * 0.25) * delta)
 	elif x_input != 0.0:
@@ -429,12 +417,7 @@ func handle_landing_effects(was_grounded: bool, pre_land_vy: float, x_input: flo
 			CoyoteTimer.stop()
 			has_jumped = true
 			coyote_time_activated = true
-			if is_running:
-				start_charged_jump()
-			else:
-				apply_squash_stretch(Vector2(0.72, 1.32) * mass_scale)
-				velocity.y = jump_height
-				PlungeLockTimer.start(0.08)
+			start_charged_jump()
 
 func play_visual_slime_bounce() -> void:
 	if scale_tween and scale_tween.is_valid():

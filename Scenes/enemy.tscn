@@ -8,7 +8,7 @@
 size = Vector2(64, 101)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3q5lw"]
-size = Vector2(73, 114)
+size = Vector2(80, 119)
 
 [node name="Enemy" type="CharacterBody2D" unique_id=500817594]
 collision_layer = 68
@@ -32,7 +32,7 @@ script = ExtResource("1_7k104")
 metadata/_custom_type_script = "uid://dukrtybqnv0q"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBox" unique_id=1716765192]
-position = Vector2(-0.5, -52)
+position = Vector2(0, -54.5)
 shape = SubResource("RectangleShape2D_3q5lw")
 
 [node name="StateMachine" type="Node" parent="." unique_id=1846037688]
