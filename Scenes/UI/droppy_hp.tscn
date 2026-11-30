@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://pvdq32d33fux"]
+
+[ext_resource type="Script" uid="uid://qun315b6f0xc" path="res://Scenes/UI/droppy_hp.gd" id="1_bgtl0"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_is08s"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_be1h7"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6o8me"]
+bg_color = Color(0.09803922, 0.09803922, 0.09803922, 0.27450982)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+expand_margin_left = 1.0
+expand_margin_top = 1.0
+expand_margin_right = 1.0
+expand_margin_bottom = 1.0
+shadow_color = Color(0, 0, 0, 0.27450982)
+shadow_offset = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tki8n"]
+bg_color = Color(0.3779188, 0.3779189, 0.37791875, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="DroppyHP" type="ProgressBar" unique_id=511356683]
+z_index = 1
+offset_right = 103.0
+offset_bottom = 4.0
+theme_override_styles/background = SubResource("StyleBoxEmpty_is08s")
+theme_override_styles/fill = SubResource("StyleBoxFlat_be1h7")
+value = 60.0
+show_percentage = false
+script = ExtResource("1_bgtl0")
+
+[node name="DamageBar" type="ProgressBar" parent="." unique_id=871149199]
+z_index = -1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_6o8me")
+theme_override_styles/fill = SubResource("StyleBoxFlat_tki8n")
+value = 80.0
+show_percentage = false
+
+[node name="Timer" type="Timer" parent="." unique_id=1134563986]
+wait_time = 0.4
+one_shot = true

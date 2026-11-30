@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://eu6elwyuydqo"
-path="res://.godot/imported/slime_action.png-4655d557887a65c9c76edfe287fa96f1.ctex"
+uid="uid://dsv3qkgne46om"
+path="res://.godot/imported/Fronteyesclose.png-f95867ec6a50ba72e6ec2f1f9edb8484.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/slime_action.png"
-dest_files=["res://.godot/imported/slime_action.png-4655d557887a65c9c76edfe287fa96f1.ctex"]
+source_file="res://Assets/Droppy Slime Assets/Slime/Fronteyesclose.png"
+dest_files=["res://.godot/imported/Fronteyesclose.png-f95867ec6a50ba72e6ec2f1f9edb8484.ctex"]
 
 [params]
 

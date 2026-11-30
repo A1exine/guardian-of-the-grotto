@@ -15,8 +15,8 @@ const BOOMERANG_SCENE: PackedScene = preload("res://Scenes/boomerang.tscn")
 
 @onready var SlamShape: CollisionShape2D = $SlamHitBox/CollisionShape2D
 
-@onready var visual: ColorRect = $ColorRect # Change to Sprite2D when assets come in!
-@onready var base_color: Color = visual.color
+@onready var visual: Node2D = $Visual
+var base_visual_scale: Vector2 = Vector2.ONE
 
 const BASE_SPEED: float = 400.0
 const RUN_SPEED: float = 800.0
@@ -62,7 +62,7 @@ const AIR_DASH_ARC_VELOCITY = -240.0
 @export var gravity_wall: float = 250.0
 @export var max_fall_speed: float = 1400.0
 @export var max_wall_slide_speed: float = 180.0
-@export var wall_jump_push_force: float = 180.0
+@export var wall_jump_push_force: float = 280.0
 @export var fall_multiplier: float = 1.55
 
 @export var acceleration: float = 2100.0
@@ -98,6 +98,7 @@ var scale_tween: Tween
 
 var is_plunging: bool = false
 var is_jumping_windup: bool = false
+var is_wall_jumping: bool = false
 
 var has_jumped: bool = false
 var has_plunged: bool = false
@@ -117,11 +118,20 @@ var active_boomerang: Node2D = null
 
 #endregion
 
+func _ready() -> void:
+	base_visual_scale = visual.scale
+
 func _physics_process(delta: float) -> void:
 	
-	#boomerang test
-	#if Input.is_action_just_pressed("throw_recall"): # Left Click
-		#set_boomerang_out(not is_boomerang_out)
+	#EXPRESSIONS AND VISUALS
+	visual.update_state(
+		look_dir_x,
+		Input.is_action_pressed("throw_recall") and not is_boomerang_out,
+		is_dashing,
+		is_plunging,
+		is_on_wall() and not is_on_floor(),
+		not is_on_floor()
+	)
 	
 	var x_input: float = get_x_input()
 	
@@ -154,6 +164,7 @@ func update_timers(delta) -> void:
 		has_air_dashed = false
 		has_jumped = false
 		has_plunged = false
+		is_wall_jumping = false
 		coyote_time_activated = false
 		wall_contact_coyote = 0.0
 		PlungeLockTimer.stop()
@@ -164,10 +175,11 @@ func update_timers(delta) -> void:
 		if is_on_wall():
 			has_air_dashed = false
 			has_plunged = false
-			CoyoteTimer.stop() # Prevents brushing a wall after jumping from granting a coyote double-jump
+			CoyoteTimer.stop()
 			coyote_time_activated = true
 			if velocity.y >= 0.0:
 				has_jumped = false
+				is_wall_jumping = false
 			wall_normal_x = get_wall_normal().x
 			wall_contact_coyote = WALL_CONTACT_COYOTE_TIME
 			PlungeLockTimer.stop()
@@ -175,7 +187,7 @@ func update_timers(delta) -> void:
 			wall_contact_coyote -= delta
 		
 func update_facing_direction(x_input: float) -> void:
-	if x_input != 0.0 and wall_jump_lock <= 0.0 and not is_dashing:
+	if x_input != 0.0 and wall_jump_lock <= 0.0 and not is_dashing and not is_wall_jumping:
 		look_dir_x = sign(x_input)
 
 func handle_dash() -> void:
@@ -189,6 +201,7 @@ func handle_dash() -> void:
 		
 		is_dashing = true
 		is_plunging = false
+		is_wall_jumping = false
 		can_dash = false
 		SlamShape.disabled = true
 		SlamHitBox.reset_hits()
@@ -201,6 +214,7 @@ func handle_dash() -> void:
 			velocity.y = AIR_DASH_ARC_VELOCITY
 		
 		if is_on_wall():
+			is_wall_jumping = false
 			wall_normal_x = get_wall_normal().x
 			look_dir_x = sign(wall_normal_x)
 			wall_contact_coyote = 0.0
@@ -237,6 +251,7 @@ func handle_jumps() -> void:
 		is_dashing = false
 		has_jumped = true
 		has_plunged = false
+		is_wall_jumping = false
 		
 		
 		start_charged_jump()
@@ -249,11 +264,12 @@ func handle_jumps() -> void:
 	elif wall_contact_coyote > 0.0:
 		velocity.y = WALL_JUMP_HEIGHT
 		velocity.x = wall_normal_x * wall_jump_push_force
-		look_dir_x = sign(wall_normal_x)
+		look_dir_x = -sign(wall_normal_x)
 		apply_squash_stretch(Vector2(0.70, 1.35))
 		wall_jump_lock = WALL_JUMP_LOCK_TIME
 		wall_contact_coyote = 0.0
 		has_plunged = false
+		is_wall_jumping = true
 		JumpBufferTimer.stop()
 
 func handle_horizontal_movement(delta: float, x_input: float) -> void:
@@ -351,9 +367,10 @@ func start_charged_jump() -> void:
 	has_jumped = true
 	velocity.y = jump_height
 	PlungeLockTimer.start(0.08)
-	apply_squash_stretch(Vector2(0.70, 1.35) * mass_scale)
+	apply_squash_stretch(Vector2(0.70, 1.35))
 
 func apply_plunge(delta) -> void:
+	is_wall_jumping = false
 	SlamHitBox.reset_hits()
 	SlamShape.disabled = false
 	is_plunging = true
@@ -403,7 +420,7 @@ func handle_landing_effects(was_grounded: bool, pre_land_vy: float, x_input: flo
 				coyote_time_activated = true
 				velocity.y = jump_height
 				PlungeLockTimer.start(0.08)
-				apply_squash_stretch(Vector2(0.72, 1.32) * mass_scale)
+				apply_squash_stretch(Vector2(0.72, 1.32))
 				return
 			
 			# Otherwise do the tiny visual/physical bounce
@@ -423,30 +440,29 @@ func play_visual_slime_bounce() -> void:
 	if scale_tween and scale_tween.is_valid():
 		scale_tween.kill()
 	is_tweening_scale = true
-	var base := Vector2.ONE * mass_scale
+	
+	var base := base_visual_scale * mass_scale
 	scale_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	# 1. Subtle impact squash
-	scale_tween.tween_property(visual, "scale", Vector2(1.35, 0.70) * mass_scale, 0.05)
-	# 2. Gentle upward stretch
-	scale_tween.tween_property(visual, "scale", Vector2(0.86, 1.18) * mass_scale, 0.08).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	# 3. Quick settle
+	scale_tween.tween_property(visual, "scale", base_visual_scale * Vector2(1.35, 0.70) * mass_scale, 0.05)
+	scale_tween.tween_property(visual, "scale", base_visual_scale * Vector2(0.86, 1.18) * mass_scale, 0.08).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	scale_tween.tween_property(visual, "scale", base, 0.08)
-	scale_tween.tween_callback(func(): is_tweening_scale = false)
 
 func apply_squash_stretch(new_scale: Vector2) -> void:
 	if scale_tween and scale_tween.is_valid():
 		scale_tween.kill()
 	is_tweening_scale = false
-	visual.scale = new_scale
+	visual.scale = base_visual_scale * new_scale * mass_scale
 
 func update_squash_and_stretch(delta: float) -> void:
 	var target_scale: Vector2 = Vector2.ONE * mass_scale
+	var is_on_wall_air: bool = not is_on_floor() and (is_on_wall() or wall_contact_coyote > 0.0 or wall_jump_lock > 0.0)
+	var is_wall_sliding: bool = is_on_wall() and not is_on_floor() and velocity.y > 0.0 and get_x_input() != 0.0
 	
 	if is_on_floor() and get_x_input() == 0.0 and abs(velocity.x) > 150.0 and not is_dashing:
 		target_scale = Vector2(1.16, 0.86) * mass_scale
 	
 	var speed_ratio: float = clamp(abs(velocity.x) / RUN_SPEED, 0.0, 1.2)
-	if speed_ratio > 0.05 and not is_dashing and not is_plunging:
+	if speed_ratio > 0.05 and not is_dashing and not is_plunging and not is_on_wall_air:
 		wiggle_time += delta * lerp(5.0, 15.0, speed_ratio)
 		var wave: float = sin(wiggle_time) * 0.12 * speed_ratio
 		target_scale *= Vector2(1.0 + wave, 1.0 - wave)
@@ -459,55 +475,62 @@ func update_squash_and_stretch(delta: float) -> void:
 	
 	var max_lean_rad: float = deg_to_rad(5.0)
 	var target_rotation: float = clamp(velocity.x / RUN_SPEED, -1.2, 1.2) * max_lean_rad
+	
 	if is_plunging:
 		target_rotation = 0.0
+	elif is_wall_sliding or is_wall_jumping:
+		target_rotation = wall_normal_x * (PI / 2.0)
 		
-	var rot_weight: float = 1.0 - exp(-14.0 * delta)
+	var rot_weight: float = 1.0 - exp(-22.0 * delta)
 	visual.rotation = lerp_angle(visual.rotation, target_rotation, rot_weight)
+	
+	var half_h: float = 50.0 * mass_scale
+	visual.position = Vector2(-sin(visual.rotation) * half_h, (cos(visual.rotation) - 1.0) * half_h)
 	
 	#Flashes white and cools off to show dash cooldown
 	if not $DashCoolDownTimer.is_stopped():
 		var progress: float = $DashCoolDownTimer.time_left / $DashCoolDownTimer.wait_time
-		var flash_color = base_color.lerp(Color.WHITE, 0.7)
-		visual.color = base_color.lerp(flash_color, progress)
+		var flash_tint := Color(1.8, 1.8, 1.8, 1.0)
+		visual.modulate = Color.WHITE.lerp(flash_tint, progress)
 	else:
-		visual.color = base_color
+		visual.modulate = Color.WHITE
 	
 	# TEMPORARY: Ghost trail for high-speed prototype readability
-	if velocity.length() > 380.0:
-		trail_timer -= delta
-		if trail_timer <= 0.0:
-			spawn_trail_ghost()
-			trail_timer = 0.03
+	#if velocity.length() > 380.0:
+		#trail_timer -= delta
+		#if trail_timer <= 0.0:
+			#spawn_trail_ghost()
+			#trail_timer = 0.03
 
-func spawn_trail_ghost() -> void: #TEMPORARY: Ghost trail for high-speed prototype readability
-	var ghost := ColorRect.new()
-	ghost.size = visual.size
-	ghost.scale = visual.scale
-	ghost.rotation = visual.rotation
-	ghost.pivot_offset = visual.pivot_offset
-	ghost.color = visual.color
-	ghost.color.a = 0.35
-	ghost.global_position = visual.global_position
-	ghost.z_index = visual.z_index - 1
-	
-	get_parent().add_child(ghost)
-	
-	var tween := create_tween()
-	tween.tween_property(ghost, "modulate:a", 0.0, 0.2)
-	tween.tween_callback(ghost.queue_free)
+#func spawn_trail_ghost() -> void: #TEMPORARY: Ghost trail for high-speed prototype readability
+	#var ghost := ColorRect.new()
+	#ghost.size = visual.size
+	#ghost.scale = visual.scale
+	#ghost.rotation = visual.rotation
+	#ghost.pivot_offset = visual.pivot_offset
+	#ghost.color = visual.color
+	#ghost.color.a = 0.35
+	#ghost.global_position = visual.global_position
+	#ghost.z_index = visual.z_index - 1
+	#
+	#get_parent().add_child(ghost)
+	#
+	#var tween := create_tween()
+	#tween.tween_property(ghost, "modulate:a", 0.0, 0.2)
+	#tween.tween_callback(ghost.queue_free)
 
 #===============================================================================
 # BOOMERANG AND ATTACKS
 #===============================================================================
+
 func set_boomerang_out(out: bool) -> void:
 	is_boomerang_out = out
-	mass_scale = 0.7 if out else 1.0
+	mass_scale = 0.8 if out else 1.0
 	
 	velocity.y = transition_jump
 	
 	$CollisionShape2D.scale = Vector2.ONE * mass_scale
-	visual.scale = Vector2.ONE * mass_scale
+	visual.scale = base_visual_scale * mass_scale
 
 func _on_aim_released(vector: Variant) -> void:
 	if is_boomerang_out or vector.length() < 5.0:
