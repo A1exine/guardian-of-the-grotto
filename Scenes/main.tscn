@@ -78,11 +78,22 @@ offset_bottom = 1281.0
 position = Vector2(2.5, 646)
 shape = SubResource("RectangleShape2D_3q5lw")
 
-[node name="Enemy" parent="." unique_id=500817594 instance=ExtResource("4_jjvhh")]
+[node name="enemies" type="Node" parent="." unique_id=1906162985 groups=["enemies"]]
+
+[node name="Enemy" parent="enemies" unique_id=500817594 instance=ExtResource("4_jjvhh")]
 position = Vector2(732, 1206)
 
-[node name="Enemy2" parent="." unique_id=523334925 instance=ExtResource("4_jjvhh")]
+[node name="Enemy2" parent="enemies" unique_id=523334925 instance=ExtResource("4_jjvhh")]
 position = Vector2(1040, 1204)
 
-[node name="Enemy3" parent="." unique_id=1587229655 instance=ExtResource("4_jjvhh")]
+[node name="Enemy3" parent="enemies" unique_id=1587229655 instance=ExtResource("4_jjvhh")]
 position = Vector2(1311, 1206)
+
+[node name="Enemy4" parent="enemies" unique_id=1460699446 instance=ExtResource("4_jjvhh")]
+position = Vector2(1550, 1198)
+
+[node name="Enemy5" parent="enemies" unique_id=1407456907 instance=ExtResource("4_jjvhh")]
+position = Vector2(1858, 1196)
+
+[node name="Enemy6" parent="enemies" unique_id=1235978260 instance=ExtResource("4_jjvhh")]
+position = Vector2(2129, 1198)

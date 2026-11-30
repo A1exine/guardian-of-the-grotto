@@ -6,13 +6,15 @@ extends Node2D
 
 var hurt_timer: float = 0.0
 var happy_timer: float = 0.0
-#var blink_timer: float = 0.0
+var plunge_timer: float = 0.0
 
 func _process(delta: float) -> void:
 	if hurt_timer > 0.0:
 		hurt_timer -= delta
 	if happy_timer > 0.0:
 		happy_timer -= delta
+	if plunge_timer > 0.0:
+		plunge_timer -= delta
 
 func trigger_hurt(duration: float = 0.4) -> void:
 	hurt_timer = duration
@@ -20,8 +22,8 @@ func trigger_hurt(duration: float = 0.4) -> void:
 func trigger_happy(duration: float = 0.6) -> void:
 	happy_timer = duration
 
-#func blink(duration: float = 0.05) -> void:
-	#blink_timer = duration
+func trigger_plunge(duration: float = 0.05) -> void:
+	plunge_timer = duration
 
 func update_state(
 	look_dir: int,
@@ -36,7 +38,7 @@ func update_state(
 	
 	var target_anim := "open"
 	
-	if hurt_timer > 0.0:
+	if hurt_timer or plunge_timer > 0.0:
 		target_anim = "closed"
 	elif happy_timer > 0.0:
 		target_anim = "happy"
