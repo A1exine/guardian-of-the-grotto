@@ -1,36 +1,152 @@
 [gd_scene format=3 uid="uid://dcwsuael6p5c1"]
 
 [ext_resource type="Script" uid="uid://cct14vp3xflha" path="res://Scripts/player.gd" id="1_v0iea"]
-[ext_resource type="Script" uid="uid://cbngknfswjmwb" path="res://Scripts/hitbox.gd" id="2_cvnsp"]
+[ext_resource type="Texture2D" uid="uid://bctj4jbcikdy1" path="res://Assets/Droppy Slime Assets/Slime/Slimebodybase.png" id="2_pu2lt"]
+[ext_resource type="Texture2D" uid="uid://bni4yow0647la" path="res://Assets/Droppy Slime Assets/Slime/Sideeyesclosed.png" id="2_tx1dd"]
+[ext_resource type="Script" uid="uid://cwg5y2sbfoul6" path="res://Scenes/visual.gd" id="2_ukyrk"]
+[ext_resource type="Script" uid="uid://djgumcwywivby" path="res://Scripts/boomerang_hit_box.tscn.gd" id="2_vgqql"]
 [ext_resource type="Script" uid="uid://dukrtybqnv0q" path="res://Scripts/hurtbox.gd" id="3_6t5aa"]
+[ext_resource type="Texture2D" uid="uid://dsv3qkgne46om" path="res://Assets/Droppy Slime Assets/Slime/Fronteyesclose.png" id="3_gymyn"]
+[ext_resource type="Texture2D" uid="uid://c26xfw6qhepqb" path="res://Assets/Droppy Slime Assets/Slime/Holyheart.png" id="3_ukyrk"]
+[ext_resource type="Texture2D" uid="uid://cldh3fity5vph" path="res://Assets/Droppy Slime Assets/Slime/Froneyesopen.png" id="4_pu2lt"]
+[ext_resource type="Script" uid="uid://c6ujp5p4iundt" path="res://Scripts/aim.gd" id="4_vgqql"]
+[ext_resource type="Texture2D" uid="uid://cf701dj80o71v" path="res://Assets/Droppy Slime Assets/Slime/Sideeyeshappy.png" id="5_ukyrk"]
+[ext_resource type="Texture2D" uid="uid://cgrwnfs2xphw0" path="res://Assets/Droppy Slime Assets/Slime/Sideeyesmeh.png" id="6_7dp3o"]
+[ext_resource type="Texture2D" uid="uid://glto8vb84ump" path="res://Assets/Droppy Slime Assets/Slime/Sideeyesopen.png" id="7_h4iuc"]
+[ext_resource type="PackedScene" uid="uid://pvdq32d33fux" path="res://Scenes/UI/droppy_hp.tscn" id="14_7dp3o"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_s3x7s"]
-size = Vector2(58.5, 58)
+[sub_resource type="SpriteFrames" id="SpriteFrames_s3x7s"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_tx1dd")
+}],
+"loop": 1,
+"name": &"closed",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_gymyn")
+}],
+"loop": 1,
+"name": &"front_closed",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_pu2lt")
+}],
+"loop": 1,
+"name": &"front_open",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_ukyrk")
+}],
+"loop": 1,
+"name": &"happy",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_7dp3o")
+}],
+"loop": 1,
+"name": &"meh",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_h4iuc")
+}],
+"loop": 1,
+"name": &"open",
+"speed": 5.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_pu2lt"]
+radius = 33.990814
+height = 102.02898
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_s3x7s"]
-radius = 23.992517
-height = 83.99395
+radius = 42.999954
+height = 133.99986
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_3q5lw"]
-radius = 27.009325
-height = 63.974274
+radius = 36.97589
+height = 105.993645
 
 [node name="player" type="CharacterBody2D" unique_id=1327922490]
-z_index = 1
+z_index = 2
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_v0iea")
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=1744510965]
-offset_left = -32.0
-offset_top = -64.0
-offset_right = 32.0
-pivot_offset = Vector2(32, 64)
-color = Color(0, 0.7411765, 1, 1)
+[node name="Visual" type="Node2D" parent="." unique_id=384647446]
+script = ExtResource("2_ukyrk")
+
+[node name="Body" type="Sprite2D" parent="Visual" unique_id=821773250]
+position = Vector2(0, -38.5)
+texture = ExtResource("2_pu2lt")
+
+[node name="HolyHeart" type="Sprite2D" parent="Visual" unique_id=2140763596]
+position = Vector2(5, -38.5)
+texture = ExtResource("3_ukyrk")
+
+[node name="AnimatedEyes" type="AnimatedSprite2D" parent="Visual" unique_id=2134768039]
+position = Vector2(0, -38.5)
+sprite_frames = SubResource("SpriteFrames_s3x7s")
+animation = &"open"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=65368951]
-position = Vector2(0, -30)
-shape = SubResource("RectangleShape2D_s3x7s")
+visible = false
+position = Vector2(1.4901161e-08, -35)
+rotation = 1.5788732
+shape = SubResource("CapsuleShape2D_pu2lt")
+
+[node name="HeadNudge" type="Node" parent="." unique_id=220295729]
+
+[node name="Left_HeadNudge" type="RayCast2D" parent="HeadNudge" unique_id=239806407]
+position = Vector2(-31, -64)
+target_position = Vector2(0, -5)
+hit_from_inside = true
+
+[node name="Left_HeadNudge2" type="RayCast2D" parent="HeadNudge" unique_id=2005970006]
+position = Vector2(-26, -64)
+target_position = Vector2(0, -5)
+hit_from_inside = true
+
+[node name="Right_HeadNudge" type="RayCast2D" parent="HeadNudge" unique_id=712322597]
+position = Vector2(31, -64)
+target_position = Vector2(0, -5)
+hit_from_inside = true
+
+[node name="Right_HeadNudge2" type="RayCast2D" parent="HeadNudge" unique_id=1216884719]
+position = Vector2(26, -64)
+target_position = Vector2(0, -5)
+hit_from_inside = true
+
+[node name="Right_LedgeHop" type="RayCast2D" parent="HeadNudge" unique_id=1378355165]
+position = Vector2(32, -4)
+target_position = Vector2(5, 0)
+hit_from_inside = true
+
+[node name="Right_LedgeHop2" type="RayCast2D" parent="HeadNudge" unique_id=993399588]
+position = Vector2(32, -15)
+target_position = Vector2(5, 0)
+hit_from_inside = true
+
+[node name="Left_LedgeHop" type="RayCast2D" parent="HeadNudge" unique_id=1764851016]
+position = Vector2(-31, -4)
+target_position = Vector2(-5, 0)
+hit_from_inside = true
+
+[node name="Left_LedgeHop2" type="RayCast2D" parent="HeadNudge" unique_id=1869084693]
+position = Vector2(-31, -15)
+target_position = Vector2(-5, 0)
+hit_from_inside = true
 
 [node name="CoyoteTimer" type="Timer" parent="." unique_id=1381575684]
 wait_time = 0.5
@@ -39,46 +155,6 @@ one_shot = true
 [node name="JumpBufferTimer" type="Timer" parent="." unique_id=617784461]
 wait_time = 0.12
 one_shot = true
-
-[node name="Left_HeadNudge" type="RayCast2D" parent="." unique_id=239806407]
-position = Vector2(-31, -64)
-target_position = Vector2(0, -5)
-hit_from_inside = true
-
-[node name="Left_HeadNudge2" type="RayCast2D" parent="." unique_id=2005970006]
-position = Vector2(-26, -64)
-target_position = Vector2(0, -5)
-hit_from_inside = true
-
-[node name="Right_HeadNudge" type="RayCast2D" parent="." unique_id=712322597]
-position = Vector2(31, -64)
-target_position = Vector2(0, -5)
-hit_from_inside = true
-
-[node name="Right_HeadNudge2" type="RayCast2D" parent="." unique_id=1216884719]
-position = Vector2(26, -64)
-target_position = Vector2(0, -5)
-hit_from_inside = true
-
-[node name="Right_LedgeHop" type="RayCast2D" parent="." unique_id=1378355165]
-position = Vector2(32, -4)
-target_position = Vector2(5, 0)
-hit_from_inside = true
-
-[node name="Right_LedgeHop2" type="RayCast2D" parent="." unique_id=993399588]
-position = Vector2(32, -15)
-target_position = Vector2(5, 0)
-hit_from_inside = true
-
-[node name="Left_LedgeHop" type="RayCast2D" parent="." unique_id=1764851016]
-position = Vector2(-31, -4)
-target_position = Vector2(-5, 0)
-hit_from_inside = true
-
-[node name="Left_LedgeHop2" type="RayCast2D" parent="." unique_id=1869084693]
-position = Vector2(-31, -15)
-target_position = Vector2(-5, 0)
-hit_from_inside = true
 
 [node name="DashTimer" type="Timer" parent="." unique_id=737397080]
 wait_time = 0.2
@@ -95,11 +171,13 @@ one_shot = true
 [node name="SlamHitBox" type="Area2D" parent="." unique_id=1062796385]
 collision_layer = 8
 collision_mask = 64
-script = ExtResource("2_cvnsp")
+script = ExtResource("2_vgqql")
+damage = 40.0
 metadata/_custom_type_script = "uid://cbngknfswjmwb"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SlamHitBox" unique_id=1410678000]
-position = Vector2(-2.842173e-14, -15)
+visible = false
+position = Vector2(-1.1920929e-07, -32)
 rotation = 1.5722879
 shape = SubResource("CapsuleShape2D_s3x7s")
 disabled = true
@@ -111,9 +189,23 @@ script = ExtResource("3_6t5aa")
 metadata/_custom_type_script = "uid://dukrtybqnv0q"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBox" unique_id=483779328]
-position = Vector2(0, -30.999998)
+visible = false
+position = Vector2(0, -37)
 rotation = 1.581742
 shape = SubResource("CapsuleShape2D_3q5lw")
 
+[node name="Aim" type="Node2D" parent="." unique_id=1254352124]
+script = ExtResource("4_vgqql")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=140139189]
+
+[node name="DroppyHP" parent="CanvasLayer" unique_id=511356683 instance=ExtResource("14_7dp3o")]
+offset_left = 64.0
+offset_top = 47.0
+offset_right = 457.0
+offset_bottom = 58.0
+metadata/_edit_use_anchors_ = true
+
 [connection signal="timeout" from="DashTimer" to="." method="_on_dash_timer_timeout"]
 [connection signal="timeout" from="DashCoolDownTimer" to="." method="_on_dash_cool_down_timer_timeout"]
+[connection signal="released" from="Aim" to="." method="_on_aim_released"]

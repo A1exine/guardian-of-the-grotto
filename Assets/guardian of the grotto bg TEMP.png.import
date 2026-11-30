@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://eu6elwyuydqo"
-path="res://.godot/imported/slime_action.png-4655d557887a65c9c76edfe287fa96f1.ctex"
+uid="uid://bpo84c3aedcy6"
+path="res://.godot/imported/guardian of the grotto bg TEMP.png-b01f8cc4d3f93a7b046f11e46babcb7b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/slime_action.png"
-dest_files=["res://.godot/imported/slime_action.png-4655d557887a65c9c76edfe287fa96f1.ctex"]
+source_file="res://Assets/guardian of the grotto bg TEMP.png"
+dest_files=["res://.godot/imported/guardian of the grotto bg TEMP.png-b01f8cc4d3f93a7b046f11e46babcb7b.ctex"]
 
 [params]
 
