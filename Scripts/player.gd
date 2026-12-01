@@ -22,7 +22,7 @@ var base_visual_scale: Vector2 = Vector2.ONE
 
 const RUN_SPEED: float = 800.0
 
-const RUN_JUMP_HEIGHT: float = -1200.0
+const RUN_JUMP_HEIGHT: float = -1250.0
 const JUMP_RELEASE_MULTIPLIER: float = 0.5
 
 const WALL_CONTACT_COYOTE_TIME: float = 0.2
@@ -44,7 +44,7 @@ const AIR_DASH_ARC_VELOCITY = -240.0
 # EXPORTED TUNING VARIABLES
 # ==============================================================================
 
-@export var jump_height: float = -1100.0
+@export var jump_height: float = -1200.0
 @export var current_speed: float = 350.0
 @export var max_speed: float = 1150.0
 @export var gravity_normal: float = 2400.0
@@ -70,6 +70,14 @@ const AIR_DASH_ARC_VELOCITY = -240.0
 @export var has_kinetic_rebound: bool = false
 @export var has_viscous_trail: bool = false
 @export var has_heavy_splash: bool = false
+
+@export_group("Jelly Squash Spring")
+@export var squash_spring: float = 380.0
+@export var squash_damp: float = 10.5
+@export var max_squash: float = 0.45
+
+var squash_displacement: float = 0.0
+var squash_velocity: float = 0.0
 
 # ==============================================================================
 # STATE VARIABLES

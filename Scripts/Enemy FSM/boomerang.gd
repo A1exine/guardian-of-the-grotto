@@ -75,6 +75,7 @@ func recall() -> void:
 		state = RETURN
 		# Ignore World walls (Layer 1) on return so it never gets trapped behind geometry
 		set_collision_mask_value(1, false)
+		set_collision_mask_value(9, false)
 
 func fly(delta: float) -> void:
 	$Sprite2D.rotation += spin_speed * delta
