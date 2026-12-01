@@ -80,6 +80,7 @@ var coyote_time_activated: bool = false
 var wall_contact_coyote: float = 0.0
 var wall_jump_lock: float = 0.0
 var wall_normal_x: float = 0.0
+var wall_normal: Vector2 = Vector2.RIGHT
 var look_dir_x: int = 1
 
 var is_tweening_scale: bool = false
@@ -176,6 +177,8 @@ func update_timers(delta) -> void:
 			CoyoteTimer.start()
 			coyote_time_activated = true
 		if is_on_wall():
+			wall_normal = get_wall_normal()
+			wall_normal_x = wall_normal.x
 			has_air_dashed = false
 			has_plunged = false
 			CoyoteTimer.stop()
@@ -481,7 +484,7 @@ func update_squash_and_stretch(delta: float) -> void:
 	if is_plunging:
 		target_rotation = 0.0
 	elif is_wall_sliding or is_wall_jumping:
-		target_rotation = wall_normal_x * (PI / 2.0)
+		target_rotation = wall_normal.angle() + (PI / 2.0)
 
 	var rot_weight: float = 1.0 - exp(-22.0 * delta)
 	visual.rotation = lerp_angle(visual.rotation, target_rotation, rot_weight)
