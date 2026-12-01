@@ -79,9 +79,10 @@ height = 133.99986
 radius = 36.97589
 height = 105.993645
 
-[node name="player" type="CharacterBody2D" unique_id=1327922490]
+[node name="player" type="CharacterBody2D" unique_id=1327922490 groups=["player"]]
 z_index = 2
 collision_layer = 2
+collision_mask = 33
 script = ExtResource("1_v0iea")
 
 [node name="Visual" type="Node2D" parent="." unique_id=384647446]

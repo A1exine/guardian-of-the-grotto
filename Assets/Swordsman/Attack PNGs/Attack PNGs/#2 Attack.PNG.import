@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://birmrux2o2g6q"
-path="res://.godot/imported/Card 4.png-48d58c87d90936b4f0b8c5b815611b99.ctex"
+uid="uid://br85cmvxy8ie4"
+path="res://.godot/imported/#2 Attack.PNG-be557266bee116cbc2828c6105984df4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Place Holder Cards/Place Holder Cards PNGs/Card 4.png"
-dest_files=["res://.godot/imported/Card 4.png-48d58c87d90936b4f0b8c5b815611b99.ctex"]
+source_file="res://Assets/Swordsman/Attack PNGs/Attack PNGs/#2 Attack.PNG"
+dest_files=["res://.godot/imported/#2 Attack.PNG-be557266bee116cbc2828c6105984df4.ctex"]
 
 [params]
 

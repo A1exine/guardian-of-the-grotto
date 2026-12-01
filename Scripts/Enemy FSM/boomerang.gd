@@ -68,7 +68,7 @@ func recall() -> void:
 		set_collision_mask_value(1, false)
 
 func fly(delta: float) -> void:
-	$ColorRect.rotation += spin_speed * delta
+	$Sprite2D.rotation += spin_speed * delta
 	
 	# Stuck failsafe: if wedged in a tight corner for 0.2s, force return immediately
 	if global_position.distance_to(last_pos) < 4.0:
@@ -87,7 +87,7 @@ func fly(delta: float) -> void:
 	_move_and_pinball(delta)
 
 func boomerang_return(delta: float) -> void:
-	$ColorRect.rotation += spin_speed * delta
+	$Sprite2D.rotation += spin_speed * delta
 	if not is_instance_valid(parent):
 		queue_free()
 		return

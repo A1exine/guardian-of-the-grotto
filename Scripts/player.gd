@@ -105,6 +105,8 @@ var temp_spent_hp: float = 0.0
 
 var is_alive: bool = true
 
+var invuln_timer: float = 0.0
+
 #endregion
 
 #region HELPER FUNCTIONS
@@ -153,6 +155,10 @@ func get_x_input() -> float:
 	return Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
 
 func update_timers(delta) -> void:
+	
+	if invuln_timer > 0.0:
+		invuln_timer -= delta
+	
 	if wall_jump_lock > 0.0:
 		wall_jump_lock -= delta
 
@@ -485,7 +491,7 @@ func update_squash_and_stretch(delta: float) -> void:
 
 	# Flashes white and cools off to show dash cooldown
 	if _slowmo_active:
-		visual.modulate = visual.modulate.lerp(Color(0.65, 0.65, 0.72, 1.0), 15.0 * delta)
+		visual.modulate = visual.modulate.lerp(Color(0.589, 0.589, 0.589, 1.0), 15.0 * delta)
 	elif not $DashCoolDownTimer.is_stopped():
 		var progress: float = $DashCoolDownTimer.time_left / $DashCoolDownTimer.wait_time
 		var flash_tint := Color(1.8, 1.8, 1.8, 1.0)
@@ -542,13 +548,22 @@ func _trigger_plunge_slam() -> void:
 	await get_tree().create_timer(0.12).timeout
 	SlamShape.disabled = true
 
-func take_damage(amount: float) -> void:
-	if current_hp <= 0.0:
+func take_damage(amount: float, source_x: float = global_position.x) -> void:
+	if not is_alive or invuln_timer > 0.0 or is_dashing:
 		return
 
 	current_hp = max(0.0, current_hp - amount)
+	invuln_timer = 0.65 # Brief i-frames so one slash can't hit twice
+
 	if hp_bar:
 		hp_bar.health = current_hp
+
+	var knock_dir := signf(global_position.x - source_x)
+	if knock_dir == 0.0:
+		knock_dir = -look_dir_x
+	velocity = Vector2(knock_dir * 420.0, -320.0)
+	visual.modulate = Color(2.2, 0.45, 0.45, 1.0)
+	get_tree().call_group("camera", "apply_shake", 4.5)
 
 	if visual.has_method("trigger_hurt"):
 		visual.trigger_hurt(0.4)
@@ -618,6 +633,6 @@ func set_catch_slowmo(active: bool) -> void:
 	if _slowmo_active == active or get_tree().paused:
 		return
 	_slowmo_active = active
-	Engine.time_scale = 0.45 if active else 1.0
+	Engine.time_scale = 0.75 if active else 1.0
 	
 #endregion

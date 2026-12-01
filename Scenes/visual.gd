@@ -38,7 +38,7 @@ func update_state(
 	
 	var target_anim := "open"
 	
-	if hurt_timer or plunge_timer > 0.0:
+	if hurt_timer > 0.0 or plunge_timer > 0.0 or is_plunging:
 		target_anim = "closed"
 	elif happy_timer > 0.0:
 		target_anim = "happy"
