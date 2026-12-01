@@ -371,7 +371,8 @@ func start_charged_jump() -> void:
 
 func apply_plunge(delta) -> void:
 	is_wall_jumping = false
-	SlamHitBox.reset_hits()
+	if not is_plunging:
+		SlamHitBox.reset_hits()
 	SlamShape.disabled = false
 	is_plunging = true
 	has_plunged = true
@@ -400,8 +401,7 @@ func handle_landing_effects(was_grounded: bool, pre_land_vy: float, x_input: flo
 		if is_plunging:
 			is_plunging = false
 			has_plunged = true # Blocks S-spam during the tiny hop
-			SlamShape.disabled = true
-			SlamHitBox.reset_hits()
+			_trigger_plunge_slam()
 			visual.trigger_plunge(0.6)
 			if pre_land_vy > PLUNGE_MIN_IMPACT_VY:
 				var glide_dir: float = sign(x_input) if x_input != 0.0 else look_dir_x
@@ -541,9 +541,11 @@ func _trigger_plunge_slam() -> void:
 
 	await get_tree().physics_frame
 	for area in SlamHitBox.get_overlapping_areas():
-		if area is HurtBox and SlamHitBox.can_hit(area.owner):
-			if area.owner.has_method("take_damage"):
-				area.owner.take_damage(SlamHitBox.damage)
+		var target := area.owner
+		if area is HurtBox and is_instance_valid(target) and SlamHitBox.can_hit(target):
+			if target.has_method("take_damage"):
+				var final_damage: float = slam_damage * 1.5 if target.get("is_slimed") else slam_damage
+				target.take_damage(final_damage)
 
 	await get_tree().create_timer(0.12).timeout
 	SlamShape.disabled = true
@@ -633,6 +635,6 @@ func set_catch_slowmo(active: bool) -> void:
 	if _slowmo_active == active or get_tree().paused:
 		return
 	_slowmo_active = active
-	Engine.time_scale = 0.75 if active else 1.0
+	Engine.time_scale = 0.9 if active else 1.0
 	
 #endregion

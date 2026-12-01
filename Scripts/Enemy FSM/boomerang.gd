@@ -4,6 +4,10 @@ extends CharacterBody2D
 
 enum {IDLE, AIM, FLY, RETURN, KNOCKBACK}
 
+@export var hit_damage: float = 15.0
+@export var max_bounces: int = 5
+var bounce_count: int = 0
+
 @export var throw_speed: float = 2000.0
 @export var min_throw_speed: float = 1000.0
 @export var wall_bounce_retention: float = 0.95 # Keeps 95% speed on wall hits so it crosses the room
@@ -24,6 +28,10 @@ var parent: Node2D = null
 var can_return: bool = false
 var state = FLY
 var vel := Vector2.ZERO
+
+func _ready() -> void:
+	if BoomerangHitBox and not BoomerangHitBox.area_entered.is_connected(_on_boomerang_hitbox_area_entered):
+		BoomerangHitBox.area_entered.connect(_on_boomerang_hitbox_area_entered)
 
 func _physics_process(delta: float) -> void:
 	match state:
@@ -48,6 +56,7 @@ func throw(owner_node: Node2D, launch_vector: Vector2, max_aim_length: float = 2
 	last_pos = global_position
 	stuck_timer = 0.0
 	return_time = 0.0
+	bounce_count = 0
 	state = FLY
 	can_return = false
 	BoomerangHitBox.reset_hits()
@@ -114,17 +123,48 @@ func _catch() -> void:
 func _move_and_pinball(delta: float) -> void:
 	var collision := move_and_collide(vel * delta)
 	if collision:
+		var normal := collision.get_normal()
+		var bounced_dir := vel.bounce(normal).normalized()
+		bounce_count = min(max_bounces, bounce_count + 1)
+
+		global_position += normal * 4.0
+		
 		var hit_body := collision.get_collider()
-		if hit_body.is_in_group("enemies"):
+		if hit_body and hit_body.is_in_group("enemies"):
+			if BoomerangHitBox.can_hit(hit_body):
+				if hit_body.has_method("apply_slime"):
+					hit_body.apply_slime()
+				else:
+					hit_body.set("is_slimed", true)
+				if hit_body.has_method("take_damage"):
+					hit_body.take_damage(hit_damage)
+					
 			var boosted_speed: float = minf(vel.length() * pinball_speed_boost, max_pinball_speed)
-			vel = vel.bounce(collision.get_normal()).normalized() * boosted_speed
-			BoomerangHitBox.reset_hits() # Allows hitting the same enemy again after ricocheting off another target
+			vel = bounced_dir * boosted_speed
+			BoomerangHitBox.reset_hits()
 			
 			if state == FLY and not $Timer.is_stopped():
 				$Timer.start(minf($Timer.time_left + 0.15, 1.2))
 		else:
-			vel = vel.bounce(collision.get_normal()) * wall_bounce_retention
-			BoomerangHitBox.reset_hits() 
+			vel = bounced_dir * (vel.length() * wall_bounce_retention)
+			BoomerangHitBox.reset_hits()
+
+func _on_boomerang_hitbox_area_entered(area: Area2D) -> void:
+	var enemy := area.owner
+	if not is_instance_valid(enemy) or not enemy.is_in_group("enemies"):
+		return
+	if not BoomerangHitBox.can_hit(enemy):
+		return
+
+	if enemy.has_method("apply_slime"):
+		enemy.apply_slime()
+	else:
+		enemy.set("is_slimed", true)
+
+	if enemy.has_method("take_damage"):
+		enemy.take_damage(hit_damage)
+
+	bounce_count = min(max_bounces, bounce_count + 1)
 
 func _on_timer_timeout() -> void:
 	can_return = true

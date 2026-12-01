@@ -153,13 +153,22 @@ func take_damage(amount: float) -> void:
 	
 	if current_hp <= 0.0:
 		_die()
+	
+
+func apply_slime() -> void:
+	is_slimed = true
+	if anim_sprite and not is_dead:
+		anim_sprite.modulate = Color(0.55, 1.0, 0.85, 1.0)
+
 
 func _flash_hit() -> void:
 	if not anim_sprite:
 		return
+	var base_tint := Color(0.55, 1.0, 0.85, 1.0) if is_slimed else Color.WHITE
 	anim_sprite.modulate = Color(2.2, 0.7, 0.7, 1.0)
 	var tween := create_tween()
-	tween.tween_property(anim_sprite, "modulate", Color.WHITE, 0.12)
+	tween.tween_property(anim_sprite, "modulate", base_tint, 0.12)
+
 
 func _die() -> void:
 	if is_dead:

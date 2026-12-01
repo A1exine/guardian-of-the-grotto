@@ -117,8 +117,7 @@ height = 276.0
 size = Vector2(224.5, 243.5)
 
 [node name="Enemy" type="CharacterBody2D" unique_id=500817594]
-collision_layer = 68
-collision_mask = 9
+collision_layer = 4
 script = ExtResource("1_afpow")
 
 [node name="WaterMark" type="ColorRect" parent="." unique_id=1797003883]
@@ -133,7 +132,7 @@ position = Vector2(19, -126)
 scale = Vector2(0.15, 0.15)
 sprite_frames = SubResource("SpriteFrames_s3x7s")
 animation = &"run"
-frame_progress = 0.009181071
+frame_progress = 0.30562198
 offset = Vector2(100, -200)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=518640084]
@@ -142,7 +141,8 @@ shape = SubResource("CapsuleShape2D_0830c")
 
 [node name="HurtBox" type="Area2D" parent="." unique_id=66381421]
 collision_layer = 64
-collision_mask = 136
+collision_mask = 8
+monitoring = false
 script = ExtResource("1_7k104")
 metadata/_custom_type_script = "uid://dukrtybqnv0q"
 
