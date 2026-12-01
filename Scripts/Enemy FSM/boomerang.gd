@@ -15,6 +15,7 @@ enum {IDLE, AIM, FLY, RETURN, KNOCKBACK}
 @export var boomerang_damage: float = 25.0
 
 var return_time: float = 0.0
+var slowmo_triggered: bool = false
 
 var stuck_timer: float = 0.0
 var last_pos: Vector2 = Vector2.ZERO
@@ -30,6 +31,11 @@ func _physics_process(delta: float) -> void:
 			fly(delta)
 		RETURN:
 			boomerang_return(delta)
+			if not slowmo_triggered and is_instance_valid(parent):
+				if global_position.distance_to(get_target()) <= 650.0:
+					slowmo_triggered = true
+					if parent.has_method("set_catch_slowmo"):
+						parent.set_catch_slowmo(true)
 		KNOCKBACK:
 			knockback()
 

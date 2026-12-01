@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" uid="uid://cgrwnfs2xphw0" path="res://Assets/Droppy Slime Assets/Slime/Sideeyesmeh.png" id="6_7dp3o"]
 [ext_resource type="Texture2D" uid="uid://glto8vb84ump" path="res://Assets/Droppy Slime Assets/Slime/Sideeyesopen.png" id="7_h4iuc"]
 [ext_resource type="PackedScene" uid="uid://pvdq32d33fux" path="res://Scenes/UI/droppy_hp.tscn" id="14_7dp3o"]
+[ext_resource type="Texture2D" uid="uid://dy17o6dllew16" path="res://Assets/No Bloom effect/HP BAR OUTLINE.png" id="15_h4iuc"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_s3x7s"]
 animations = [{
@@ -81,7 +82,6 @@ height = 105.993645
 [node name="player" type="CharacterBody2D" unique_id=1327922490]
 z_index = 2
 collision_layer = 2
-collision_mask = 5
 script = ExtResource("1_v0iea")
 
 [node name="Visual" type="Node2D" parent="." unique_id=384647446]
@@ -200,11 +200,17 @@ script = ExtResource("4_vgqql")
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=140139189]
 
 [node name="DroppyHP" parent="CanvasLayer" unique_id=511356683 instance=ExtResource("14_7dp3o")]
-offset_left = 64.0
-offset_top = 47.0
-offset_right = 457.0
-offset_bottom = 58.0
-metadata/_edit_use_anchors_ = true
+offset_left = 171.6875
+offset_top = 72.840675
+offset_right = 454.8125
+offset_bottom = 101.965675
+
+[node name="HpBarOutline" type="Sprite2D" parent="CanvasLayer" unique_id=87792253]
+position = Vector2(141.6875, 82.840675)
+scale = Vector2(0.18840057, 0.18351974)
+texture = ExtResource("15_h4iuc")
+region_enabled = true
+region_rect = Rect2(21, -16, 347, 347)
 
 [connection signal="timeout" from="DashTimer" to="." method="_on_dash_timer_timeout"]
 [connection signal="timeout" from="DashCoolDownTimer" to="." method="_on_dash_cool_down_timer_timeout"]

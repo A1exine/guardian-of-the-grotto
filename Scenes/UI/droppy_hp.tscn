@@ -26,7 +26,12 @@ shadow_color = Color(0, 0, 0, 0.27450982)
 shadow_offset = Vector2(0, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tki8n"]
-bg_color = Color(0.3475254, 0.6807322, 0.7602572, 1)
+bg_color = Color(0.34901962, 0.68235296, 0.7607843, 0.35686275)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 5
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
@@ -34,8 +39,9 @@ corner_radius_bottom_left = 5
 
 [node name="DroppyHP" type="ProgressBar" unique_id=511356683]
 z_index = 1
-offset_right = 103.0
-offset_bottom = 4.0
+offset_top = -9.0
+offset_right = 79.0
+offset_bottom = 8.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 16
 theme_override_styles/background = SubResource("StyleBoxEmpty_is08s")
@@ -50,6 +56,8 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_right = 1.5258789e-05
+offset_bottom = 1.1444092e-05
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_6o8me")
@@ -63,6 +71,8 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_right = 1.5258789e-05
+offset_bottom = 1.1444092e-05
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/fill = SubResource("StyleBoxFlat_tki8n")

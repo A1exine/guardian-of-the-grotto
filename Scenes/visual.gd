@@ -45,7 +45,7 @@ func update_state(
 	elif is_aiming:
 		target_anim = "meh"
 	elif is_dashing:
-		target_anim = "closed"
+		target_anim = "meh"
 	#elif is_airborne:
 		#target_anim = "closed"
 		#if blink_timer > 0.0:

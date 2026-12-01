@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://dcwsuael6p5c1" path="res://Scenes/player.tscn" id="1_jjgbg"]
 [ext_resource type="Script" uid="uid://74uombinuvf0" path="res://Scripts/camera_2d.gd" id="2_8gbba"]
 [ext_resource type="PackedScene" uid="uid://bxutx7jebrvvy" path="res://Scenes/enemy.tscn" id="4_jjvhh"]
+[ext_resource type="PackedScene" uid="uid://55k24d1pdrep" path="res://Scenes/holywater.tscn" id="5_kry3j"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_s3x7s"]
 size = Vector2(2205, 20)
@@ -81,19 +82,10 @@ shape = SubResource("RectangleShape2D_3q5lw")
 [node name="enemies" type="Node" parent="." unique_id=1906162985 groups=["enemies"]]
 
 [node name="Enemy" parent="enemies" unique_id=500817594 instance=ExtResource("4_jjvhh")]
-position = Vector2(732, 1206)
-
-[node name="Enemy2" parent="enemies" unique_id=523334925 instance=ExtResource("4_jjvhh")]
-position = Vector2(1040, 1204)
+position = Vector2(537, 1189)
 
 [node name="Enemy3" parent="enemies" unique_id=1587229655 instance=ExtResource("4_jjvhh")]
-position = Vector2(1311, 1206)
+position = Vector2(2005, 1185)
 
-[node name="Enemy4" parent="enemies" unique_id=1460699446 instance=ExtResource("4_jjvhh")]
-position = Vector2(1550, 1198)
-
-[node name="Enemy5" parent="enemies" unique_id=1407456907 instance=ExtResource("4_jjvhh")]
-position = Vector2(1858, 1196)
-
-[node name="Enemy6" parent="enemies" unique_id=1235978260 instance=ExtResource("4_jjvhh")]
-position = Vector2(2129, 1198)
+[node name="Node2D" parent="." unique_id=1090232340 instance=ExtResource("5_kry3j")]
+position = Vector2(1121, 1182)

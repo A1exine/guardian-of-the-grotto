@@ -22,7 +22,7 @@ var base_visual_scale: Vector2 = Vector2.ONE
 
 const RUN_SPEED: float = 800.0
 
-const RUN_JUMP_HEIGHT: float = -1000.0
+const RUN_JUMP_HEIGHT: float = -1200.0
 const JUMP_RELEASE_MULTIPLIER: float = 0.5
 
 const WALL_CONTACT_COYOTE_TIME: float = 0.2
@@ -44,7 +44,7 @@ const AIR_DASH_ARC_VELOCITY = -240.0
 # EXPORTED TUNING VARIABLES
 # ==============================================================================
 
-@export var jump_height: float = -950.0
+@export var jump_height: float = -1100.0
 @export var current_speed: float = 350.0
 @export var max_speed: float = 1150.0
 @export var gravity_normal: float = 2400.0
@@ -484,12 +484,14 @@ func update_squash_and_stretch(delta: float) -> void:
 	visual.position = Vector2(-sin(visual.rotation) * half_h, (cos(visual.rotation) - 1.0) * half_h)
 
 	# Flashes white and cools off to show dash cooldown
-	if not $DashCoolDownTimer.is_stopped():
+	if _slowmo_active:
+		visual.modulate = visual.modulate.lerp(Color(0.65, 0.65, 0.72, 1.0), 15.0 * delta)
+	elif not $DashCoolDownTimer.is_stopped():
 		var progress: float = $DashCoolDownTimer.time_left / $DashCoolDownTimer.wait_time
 		var flash_tint := Color(1.8, 1.8, 1.8, 1.0)
 		visual.modulate = Color.WHITE.lerp(flash_tint, progress)
 	else:
-		visual.modulate = Color.WHITE
+		visual.modulate = visual.modulate.lerp(Color.WHITE, 15.0 * delta)
 
 #endregion
 
@@ -506,6 +508,7 @@ func set_boomerang_out(out: bool, catch_success: bool = true) -> void:
 	if out:
 		spend_temp_hp_for_throw()
 	else:
+		set_catch_slowmo(false)
 		resolve_boomerang_catch(catch_success)
 		if catch_success and visual.has_method("trigger_happy"):
 			visual.trigger_happy(0.6)
@@ -515,7 +518,7 @@ func set_boomerang_out(out: bool, catch_success: bool = true) -> void:
 	$CollisionShape2D.scale = Vector2.ONE * mass_scale
 	$CollisionShape2D.position.y = base_collision_pos.y + (1.0 - mass_scale) * collision_half_height
 	visual.scale = base_visual_scale * mass_scale
-
+	
 func _on_aim_released(vector: Variant) -> void:
 	if is_boomerang_out or vector.length() < 5.0:
 		return
@@ -589,6 +592,7 @@ func _die() -> void:
 	is_alive = false
 	velocity = Vector2.ZERO
 	
+	
 	SlamShape.set_deferred("disabled", true)
 	if has_node("HurtBox/CollisionShape2D"):
 		$HurtBox/CollisionShape2D.set_deferred("disabled", true)
@@ -604,5 +608,16 @@ func _die() -> void:
 	apply_squash_stretch(Vector2(1.45, 0.55))
 
 	died.emit()
+	set_catch_slowmo(false)
+	GameManager.trigger_defeat()
 
+
+var _slowmo_active: bool = false
+
+func set_catch_slowmo(active: bool) -> void:
+	if _slowmo_active == active or get_tree().paused:
+		return
+	_slowmo_active = active
+	Engine.time_scale = 0.45 if active else 1.0
+	
 #endregion

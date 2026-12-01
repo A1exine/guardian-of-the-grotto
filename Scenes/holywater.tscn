@@ -1,10 +1,24 @@
 [gd_scene format=3 uid="uid://55k24d1pdrep"]
 
+[ext_resource type="Script" uid="uid://bbiexivl37fkd" path="res://Scenes/holywater.gd" id="1_3c517"]
+[ext_resource type="PackedScene" uid="uid://uu6ns3a7jade" path="res://waterbar.tscn" id="2_7y0yw"]
+
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_3q5lw"]
 radius = 17.001106
 height = 267.78375
 
-[node name="Node2D" type="Area2D" unique_id=1090232340]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7y0yw"]
+bg_color = Color(0.011764706, 0.011764706, 0.011764706, 0.3372549)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_s3x7s"]
+
+[node name="Holy water" type="Area2D" unique_id=1090232340 node_paths=PackedStringArray("water_bar") groups=["holy_water_pool"]]
+script = ExtResource("1_3c517")
+water_bar = NodePath("CanvasLayer/holywater")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1550563471]
 offset_left = -128.0
@@ -16,3 +30,13 @@ color = Color(0.13725491, 0.7647059, 1, 1)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=611774861]
 rotation = 1.5719124
 shape = SubResource("CapsuleShape2D_3q5lw")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=651476069]
+
+[node name="holywater" parent="CanvasLayer" unique_id=1557215977 instance=ExtResource("2_7y0yw")]
+offset_left = -56.5
+offset_top = 64.0
+offset_right = 56.5
+offset_bottom = 106.0
+theme_override_styles/background = SubResource("StyleBoxFlat_7y0yw")
+theme_override_styles/fill = SubResource("StyleBoxEmpty_s3x7s")
