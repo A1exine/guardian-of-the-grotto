@@ -32,6 +32,7 @@ corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
 [node name="EnemyHP" type="ProgressBar" unique_id=511356683]
+light_mask = 512
 z_index = 1
 offset_right = 103.0
 offset_bottom = 4.0

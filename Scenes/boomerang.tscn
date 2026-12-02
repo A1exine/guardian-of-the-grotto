@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://hd0ub4fbovx5" path="res://Scripts/Enemy FSM/boomerang.gd" id="1_1kak0"]
 [ext_resource type="Script" uid="uid://djgumcwywivby" path="res://Scripts/boomerang_hit_box.tscn.gd" id="2_vesgf"]
-[ext_resource type="Texture2D" uid="uid://bctj4jbcikdy1" path="res://Assets/Droppy Slime Assets/Slime/Slimebodybase.png" id="2_xc7v3"]
+[ext_resource type="Texture2D" uid="uid://bctj4jbcikdy1" path="res://Assets/Slime/Slimebodybase.png" id="2_xc7v3"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_3q5lw"]
 radius = 23.194826

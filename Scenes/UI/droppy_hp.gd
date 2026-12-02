@@ -30,8 +30,8 @@ func init_health(_max_hp: float, _current_hp: float) -> void:
 		temp_hp_bar.value = health
 
 func _set_health(new_health: float) -> void:
-	var prev_health := health
 	var prev_total := health + temp_spent_hp
+	var prev_health := health
 	health = clamp(new_health, 0.0, max_value)
 	var new_total := health + temp_spent_hp
 
@@ -48,20 +48,19 @@ func _set_health(new_health: float) -> void:
 
 	if new_total < prev_total:
 		timer.start()
-	else:
+	elif damage_bar and new_total >= damage_bar.value:
 		if damage_tween and damage_tween.is_valid():
 			damage_tween.kill()
-		if damage_bar:
-			damage_bar.value = new_total
+		damage_bar.value = new_total
 
 func _set_temp_spent_hp(amount: float) -> void:
 	var prev_total := health + temp_spent_hp
 	temp_spent_hp = max(0.0, amount)
 	var new_total := health + temp_spent_hp
-	
+
 	if temp_hp_bar:
 		temp_hp_bar.value = new_total
-	
+
 	if new_total < prev_total:
 		timer.start()
 	elif damage_bar and new_total > damage_bar.value:

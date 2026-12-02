@@ -1,19 +1,19 @@
 [gd_scene format=3 uid="uid://dcwsuael6p5c1"]
 
 [ext_resource type="Script" uid="uid://cct14vp3xflha" path="res://Scripts/player.gd" id="1_v0iea"]
-[ext_resource type="Texture2D" uid="uid://bctj4jbcikdy1" path="res://Assets/Droppy Slime Assets/Slime/Slimebodybase.png" id="2_pu2lt"]
-[ext_resource type="Texture2D" uid="uid://bni4yow0647la" path="res://Assets/Droppy Slime Assets/Slime/Sideeyesclosed.png" id="2_tx1dd"]
+[ext_resource type="Texture2D" uid="uid://bctj4jbcikdy1" path="res://Assets/Slime/Slimebodybase.png" id="2_pu2lt"]
+[ext_resource type="Texture2D" uid="uid://bni4yow0647la" path="res://Assets/Slime/Sideeyesclosed.png" id="2_tx1dd"]
 [ext_resource type="Script" uid="uid://cwg5y2sbfoul6" path="res://Scenes/visual.gd" id="2_ukyrk"]
 [ext_resource type="Script" uid="uid://djgumcwywivby" path="res://Scripts/boomerang_hit_box.tscn.gd" id="2_vgqql"]
 [ext_resource type="Script" uid="uid://dukrtybqnv0q" path="res://Scripts/hurtbox.gd" id="3_6t5aa"]
-[ext_resource type="Texture2D" uid="uid://dsv3qkgne46om" path="res://Assets/Droppy Slime Assets/Slime/Fronteyesclose.png" id="3_gymyn"]
-[ext_resource type="Texture2D" uid="uid://c26xfw6qhepqb" path="res://Assets/Droppy Slime Assets/Slime/Holyheart.png" id="3_ukyrk"]
-[ext_resource type="Texture2D" uid="uid://cldh3fity5vph" path="res://Assets/Droppy Slime Assets/Slime/Froneyesopen.png" id="4_pu2lt"]
+[ext_resource type="Texture2D" uid="uid://dsv3qkgne46om" path="res://Assets/Slime/Fronteyesclose.png" id="3_gymyn"]
+[ext_resource type="Texture2D" uid="uid://c26xfw6qhepqb" path="res://Assets/Slime/Holyheart.png" id="3_ukyrk"]
+[ext_resource type="Texture2D" uid="uid://cldh3fity5vph" path="res://Assets/Slime/Froneyesopen.png" id="4_pu2lt"]
 [ext_resource type="Script" uid="uid://c6ujp5p4iundt" path="res://Scripts/aim.gd" id="4_vgqql"]
 [ext_resource type="Script" uid="uid://7vnbn5qll6fa" path="res://Scenes/holy_heart.gd" id="5_fd4e3"]
-[ext_resource type="Texture2D" uid="uid://cf701dj80o71v" path="res://Assets/Droppy Slime Assets/Slime/Sideeyeshappy.png" id="5_ukyrk"]
-[ext_resource type="Texture2D" uid="uid://cgrwnfs2xphw0" path="res://Assets/Droppy Slime Assets/Slime/Sideeyesmeh.png" id="6_7dp3o"]
-[ext_resource type="Texture2D" uid="uid://glto8vb84ump" path="res://Assets/Droppy Slime Assets/Slime/Sideeyesopen.png" id="7_h4iuc"]
+[ext_resource type="Texture2D" uid="uid://cf701dj80o71v" path="res://Assets/Slime/Sideeyeshappy.png" id="5_ukyrk"]
+[ext_resource type="Texture2D" uid="uid://cgrwnfs2xphw0" path="res://Assets/Slime/Sideeyesmeh.png" id="6_7dp3o"]
+[ext_resource type="Texture2D" uid="uid://glto8vb84ump" path="res://Assets/Slime/Sideeyesopen.png" id="7_h4iuc"]
 [ext_resource type="PackedScene" uid="uid://pvdq32d33fux" path="res://Scenes/UI/droppy_hp.tscn" id="14_7dp3o"]
 [ext_resource type="Texture2D" uid="uid://dy17o6dllew16" path="res://Assets/No Bloom effect/HP BAR OUTLINE.png" id="15_h4iuc"]
 
@@ -90,29 +90,31 @@ fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(0.85294116, 0.1764706)
 
 [node name="player" type="CharacterBody2D" unique_id=1327922490 groups=["player"]]
+light_mask = 8
 z_index = 2
 collision_layer = 2
 collision_mask = 33
 script = ExtResource("1_v0iea")
-squash_spring = 150.0
+squash_spring = 100.0
 squash_damp = 20.0
 
 [node name="Visual" type="Node2D" parent="." unique_id=384647446]
 script = ExtResource("2_ukyrk")
 
 [node name="Body" type="Sprite2D" parent="Visual" unique_id=821773250]
-modulate = Color(0.6357997, 0.63579935, 0.6357995, 1)
+modulate = Color(0.73300546, 0.73300546, 0.7330052, 1)
 position = Vector2(0, -38.5)
 texture = ExtResource("2_pu2lt")
 
 [node name="HolyHeart" type="Sprite2D" parent="Visual" unique_id=2140763596]
-position = Vector2(5.000002, -41.499992)
+position = Vector2(0, -41)
 scale = Vector2(0.921875, 0.9140625)
 texture = ExtResource("3_ukyrk")
+offset = Vector2(5.423731, -0.5470009)
 script = ExtResource("5_fd4e3")
 
 [node name="AnimatedEyes" type="AnimatedSprite2D" parent="Visual" unique_id=2134768039]
-modulate = Color(0.6337567, 0.6337568, 0.6337567, 1)
+modulate = Color(0.7371929, 0.737193, 0.73719275, 1)
 position = Vector2(0, -38.5)
 sprite_frames = SubResource("SpriteFrames_s3x7s")
 animation = &"open"
@@ -215,25 +217,24 @@ shape = SubResource("CapsuleShape2D_3q5lw")
 script = ExtResource("4_vgqql")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=140139189]
-visible = false
 
 [node name="DroppyHP" parent="CanvasLayer" unique_id=511356683 instance=ExtResource("14_7dp3o")]
-offset_left = 171.6875
-offset_top = 72.840675
-offset_right = 454.8125
-offset_bottom = 101.965675
+offset_left = 88.11383
+offset_top = 56.0
+offset_right = 371.23883
+offset_bottom = 71.0
 
 [node name="HpBarOutline" type="Sprite2D" parent="CanvasLayer" unique_id=87792253]
-position = Vector2(141.6875, 82.840675)
-scale = Vector2(0.18840057, 0.18351974)
+position = Vector2(72, 57.000004)
+scale = Vector2(0.13994168, 0.13576432)
 texture = ExtResource("15_h4iuc")
 region_enabled = true
-region_rect = Rect2(21, -16, 347, 347)
+region_rect = Rect2(21, -16, 343, 347)
 
 [node name="PointLight2D" type="PointLight2D" parent="." unique_id=112759378]
-position = Vector2(0, -40.00001)
+position = Vector2(0, -46)
 scale = Vector2(6.383346, 5.9300947)
-color = Color(0.3882353, 0.7058824, 0.7058824, 1)
+color = Color(0.28146222, 0.53698266, 0.53698266, 1)
 shadow_enabled = true
 texture = SubResource("GradientTexture2D_kx0mk")
 offset = Vector2(0.5, 0.5)

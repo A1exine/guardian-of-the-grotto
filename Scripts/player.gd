@@ -21,7 +21,7 @@ const BOOMERANG_SCENE: PackedScene = preload("res://Scenes/boomerang.tscn")
 @onready var hp_bar: ProgressBar = $CanvasLayer/DroppyHP
 
 const RUN_SPEED: float = 800.0
-const RUN_JUMP_HEIGHT: float = -1250.0
+const RUN_JUMP_HEIGHT: float = -1100.0
 const JUMP_RELEASE_MULTIPLIER: float = 0.5
 
 const WALL_CONTACT_COYOTE_TIME: float = 0.2
@@ -45,7 +45,7 @@ const AIR_DASH_ARC_VELOCITY: float = -240.0
 @export var jump_height: float = -1200.0
 @export var current_speed: float = 350.0
 @export var max_speed: float = 1150.0
-@export var gravity_normal: float = 2400.0
+@export var gravity_normal: float = 2500.0
 @export var gravity_wall: float = 250.0
 @export var max_fall_speed: float = 1400.0
 @export var max_wall_slide_speed: float = 180.0
@@ -144,7 +144,7 @@ func _physics_process(delta: float) -> void:
 	var pre_land_vy: float = velocity.y
 	was_on_floor = is_on_floor()
 	move_and_slide()
-
+		
 	handle_landing_effects(was_on_floor, pre_land_vy, x_input)
 	update_squash_and_stretch(delta)
 
@@ -414,6 +414,7 @@ func handle_landing_effects(was_grounded: bool, pre_land_vy: float, x_input: flo
 #endregion
 
 #region VISUAL FUNCTIONS
+
 func apply_squash_impulse(impulse: float) -> void:
 	squash_velocity += impulse
 
@@ -541,8 +542,8 @@ func spend_temp_hp_for_throw() -> void:
 	temp_spent_hp = actual_cost
 
 	if hp_bar:
-		hp_bar.temp_spent_hp = temp_spent_hp
 		hp_bar.health = current_hp
+		hp_bar.temp_spent_hp = temp_spent_hp
 
 func resolve_boomerang_catch(catch_success: bool) -> void:
 	if catch_success:

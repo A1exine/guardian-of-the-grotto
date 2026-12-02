@@ -6,15 +6,15 @@
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_be1h7"]
 bg_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 5
+corner_radius_top_left = 25
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
+corner_detail = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6o8me"]
 bg_color = Color(0.09803922, 0.09803922, 0.09803922, 0)
 border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 5
+corner_radius_top_left = 34
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
@@ -26,12 +26,25 @@ shadow_color = Color(0, 0, 0, 0.27450982)
 shadow_offset = Vector2(0, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tki8n"]
-bg_color = Color(0.34901962, 0.68235296, 0.7607843, 0.35686275)
+bg_color = Color(0.45160317, 0.770987, 0.8559986, 0.7490196)
 border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 5
+corner_radius_top_left = 25
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
+corner_detail = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5as1l"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 25
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_detail = 4
 
 [node name="DroppyHP" type="ProgressBar" unique_id=511356683]
 z_index = 1
@@ -78,5 +91,15 @@ show_percentage = false
 [node name="Timer" type="Timer" parent="." unique_id=1134563986]
 wait_time = 0.4
 one_shot = true
+
+[node name="border" type="ProgressBar" parent="." unique_id=275210408]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_5as1l")
+show_percentage = false
 
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
