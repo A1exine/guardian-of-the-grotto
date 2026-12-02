@@ -20,7 +20,7 @@ jump_height = -1000.0
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=439383242 node_paths=PackedStringArray("player")]
 position = Vector2(1098, 730)
-zoom = Vector2(0.5, 0.5)
+zoom = Vector2(0.51, 0.51)
 process_callback = 0
 position_smoothing_enabled = true
 script = ExtResource("2_8gbba")
@@ -30,19 +30,19 @@ follow_strength = 0.05
 [node name="enemies" type="Node" parent="." unique_id=1906162985 groups=["enemies"]]
 
 [node name="Enemy" parent="enemies" unique_id=500817594 instance=ExtResource("4_jjvhh")]
-position = Vector2(537, 1189)
+position = Vector2(197, 773)
 
 [node name="Enemy3" parent="enemies" unique_id=1587229655 instance=ExtResource("4_jjvhh")]
-position = Vector2(2005, 1185)
+position = Vector2(2045, 357)
+
+[node name="Enemy2" parent="enemies" unique_id=1141801408 instance=ExtResource("4_jjvhh")]
+position = Vector2(1486, 1178)
+
+[node name="Enemy4" parent="enemies" unique_id=1198656776 instance=ExtResource("4_jjvhh")]
+position = Vector2(814, 1173)
 
 [node name="HolyWater" parent="." unique_id=1090232340 instance=ExtResource("5_kry3j")]
 position = Vector2(1121, 1182)
 
-[node name="Enemy" parent="." unique_id=1141801408 instance=ExtResource("4_jjvhh")]
-position = Vector2(1486, 1178)
-
-[node name="Enemy2" parent="." unique_id=1198656776 instance=ExtResource("4_jjvhh")]
-position = Vector2(814, 1173)
-
 [node name="Background" parent="." unique_id=363426372 instance=ExtResource("6_21xkr")]
-scroll_offset = Vector2(-49, 6)
+scroll_offset = Vector2(-91, 5)

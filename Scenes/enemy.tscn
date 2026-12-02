@@ -136,10 +136,12 @@ frame_progress = 0.30562198
 offset = Vector2(100, -200)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=518640084]
+visible = false
 position = Vector2(-6, -112)
 shape = SubResource("CapsuleShape2D_0830c")
 
 [node name="HurtBox" type="Area2D" parent="." unique_id=66381421]
+visible = false
 collision_layer = 64
 collision_mask = 8
 monitoring = false
@@ -157,6 +159,7 @@ offset_right = 52.0
 offset_bottom = -271.0
 
 [node name="AttackHitBox" type="Area2D" parent="." unique_id=141483288]
+visible = false
 collision_layer = 32
 collision_mask = 16
 script = ExtResource("20_5xdhn")

@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://dt48hoyldi6yo" path="res://Assets/In-Game BG/In-Game BG PNGs/13.PNG" id="15_oug8b"]
 [ext_resource type="Texture2D" uid="uid://buajx1pg5ki16" path="res://Assets/In-Game BG/In-Game BG PNGs/14.PNG" id="16_j4nna"]
 [ext_resource type="Texture2D" uid="uid://ch3fqv52e6huj" path="res://Assets/In-Game BG/In-Game BG PNGs/15.PNG" id="17_67m3u"]
+[ext_resource type="Shader" uid="uid://brpbam34kr2er" path="res://Assets/God rays.gdshader" id="20_yfwmw"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kx0mk"]
 
@@ -66,7 +67,7 @@ a = Vector2(-114, -247)
 b = Vector2(267, -248)
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_l78km"]
-a = Vector2(265.92328, -250)
+a = Vector2(265.92334, -248)
 b = Vector2(-178.8956, 638)
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_1kqjw"]
@@ -75,7 +76,7 @@ b = Vector2(206, -206)
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_sdgba"]
 a = Vector2(201.69496, -187)
-b = Vector2(139.69853, -10)
+b = Vector2(40.154972, 135)
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_fkgff"]
 a = Vector2(-275.32788, -229)
@@ -100,6 +101,139 @@ b = Vector2(50.654053, 139.46277)
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_76mdl"]
 a = Vector2(-1422.5, -1325)
 b = Vector2(-1416.5, -34)
+
+[sub_resource type="Shader" id="Shader_kx0mk"]
+code = "shader_type canvas_item;
+uniform sampler2D SCREEN_TEXTURE : hint_screen_texture, filter_linear_mipmap;
+
+uniform float angle = -0.3;
+uniform float position = -0.2;
+uniform float spread : hint_range(0.0, 1.0) = 0.5;
+uniform float cutoff : hint_range(-1.0, 1.0) = 0.1;
+uniform float falloff : hint_range(0.0, 1.0) = 0.2;
+uniform float edge_fade : hint_range(0.0, 1.0) = 0.15;
+
+uniform float speed = 1.0;
+uniform float ray1_density = 8.0;
+uniform float ray2_density = 30.0;
+uniform float ray2_intensity : hint_range(0.0, 1.0) = 0.3;
+
+uniform vec4 color : source_color = vec4(1.0, 0.9, 0.65, 0.8);
+
+uniform bool hdr = false;
+uniform float seed = 5.0;
+
+// Random and noise functions from Book of Shader's chapter on Noise.
+float random(vec2 _uv) {
+    return fract(sin(dot(_uv.xy,
+                         vec2(12.9898, 78.233))) *
+        43758.5453123);
+}
+
+float noise (in vec2 uv) {
+    vec2 i = floor(uv);
+    vec2 f = fract(uv);
+
+    // Four corners in 2D of a tile
+    float a = random(i);
+    float b = random(i + vec2(1.0, 0.0));
+    float c = random(i + vec2(0.0, 1.0));
+    float d = random(i + vec2(1.0, 1.0));
+
+
+    // Smooth Interpolation
+
+    // Cubic Hermine Curve. Same as SmoothStep()
+    vec2 u = f * f * (3.0-2.0 * f);
+
+    // Mix 4 coorners percentages
+    return mix(a, b, u.x) +
+            (c - a)* u.y * (1.0 - u.x) +
+            (d - b) * u.x * u.y;
+}
+
+mat2 rotate(float _angle){
+    return mat2(vec2(cos(_angle), -sin(_angle)),
+                vec2(sin(_angle), cos(_angle)));
+}
+
+vec4 screen(vec4 base, vec4 blend){
+	return 1.0 - (1.0 - base) * (1.0 - blend);
+}
+
+void fragment()
+{
+	
+	// Rotate, skew and move the UVs
+	vec2 transformed_uv = ( rotate(angle) * (UV - position) )  / ( (UV.y + spread) - (UV.y * spread) );
+	
+	// Animate the ray according the the new transformed UVs
+	vec2 ray1 = vec2(transformed_uv.x * ray1_density + sin(TIME * 0.1 * speed) * (ray1_density * 0.2) + seed, 1.0);
+	vec2 ray2 = vec2(transformed_uv.x * ray2_density + sin(TIME * 0.2 * speed) * (ray1_density * 0.2) + seed, 1.0);
+	
+	// Cut off the ray's edges
+	float cut = step(cutoff, transformed_uv.x) * step(cutoff, 1.0 - transformed_uv.x);
+	ray1 *= cut;
+	ray2 *= cut;
+	
+	// Apply the noise pattern (i.e. create the rays)
+	float rays;
+	
+	if (hdr){
+		// This is not really HDR, but check this to not clamp the two merged rays making 
+		// their values go over 1.0. Can make for some nice effect
+		rays = noise(ray1) + (noise(ray2) * ray2_intensity);
+	}
+	else{
+		 rays = clamp(noise(ray1) + (noise(ray2) * ray2_intensity), 0., 1.);
+	}
+	
+	// Fade out edges
+	rays *= smoothstep(0.0, falloff, (1.0 - UV.y)); // Bottom
+	rays *= smoothstep(0.0 + cutoff, edge_fade + cutoff, transformed_uv.x); // Left
+	rays *= smoothstep(0.0 + cutoff, edge_fade + cutoff, 1.0 - transformed_uv.x); // Right
+	
+	// Color to the rays
+	vec3 shine = vec3(rays) * color.rgb;
+
+	
+	shine = screen(texture(SCREEN_TEXTURE, SCREEN_UV), vec4(color)).rgb;
+	
+	
+	COLOR = vec4(shine, rays * color.a);
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_s3x7s"]
+shader = SubResource("Shader_kx0mk")
+shader_parameter/angle = 0.335
+shader_parameter/position = 0.165
+shader_parameter/spread = 0.3150000149625
+shader_parameter/cutoff = 0.24800005928
+shader_parameter/falloff = 0.6430000305425
+shader_parameter/edge_fade = 0.1910000090725
+shader_parameter/speed = 1.0
+shader_parameter/ray1_density = 7.115
+shader_parameter/ray2_density = 29.075
+shader_parameter/ray2_intensity = 0.5210000247475
+shader_parameter/color = Color(1, 0.85490197, 0.46666667, 0.32156864)
+shader_parameter/hdr = true
+shader_parameter/seed = 5.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3q5lw"]
+shader = ExtResource("20_yfwmw")
+shader_parameter/angle = 0.195
+shader_parameter/position = 0.22
+shader_parameter/spread = 0.5
+shader_parameter/cutoff = 0.24800005928
+shader_parameter/falloff = 0.9350000444125
+shader_parameter/edge_fade = 0.0350000016625
+shader_parameter/speed = 1.0
+shader_parameter/ray1_density = 8.0
+shader_parameter/ray2_density = 30.25
+shader_parameter/ray2_intensity = 1.0
+shader_parameter/color = Color(1, 0.9019608, 0.6509804, 0.45490196)
+shader_parameter/hdr = false
+shader_parameter/seed = 5.0
 
 [node name="Background" type="Parallax2D" unique_id=2092829484]
 physics_interpolation_mode = 0
@@ -205,12 +339,11 @@ polygon = PackedVector2Array(167.96875, -145.69711, -34.375, 159.57306, -47.6562
 one_way_collision = true
 
 [node name="8LeftUpperPlatform" type="Sprite2D" parent="Platforms" unique_id=2104486491]
-position = Vector2(881.00006, 674)
+position = Vector2(947, 681)
 scale = Vector2(1.079091, 1)
 texture = ExtResource("9_jxjft")
 
 [node name="AreaCollider" type="StaticBody2D" parent="Platforms/8LeftUpperPlatform" unique_id=521684964]
-visible = false
 position = Vector2(-973, -13)
 
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="Platforms/8LeftUpperPlatform/AreaCollider" unique_id=710758346]
@@ -221,12 +354,11 @@ one_way_collision = true
 shape = SubResource("SegmentShape2D_l78km")
 
 [node name="9LeftSpawn" type="Sprite2D" parent="Platforms" unique_id=485733315]
-position = Vector2(1110, 770)
+position = Vector2(1196, 777)
 scale = Vector2(1.1452273, 1)
 texture = ExtResource("10_7l0ut")
 
 [node name="AreaCollider" type="StaticBody2D" parent="Platforms/9LeftSpawn" unique_id=1441510085]
-visible = false
 position = Vector2(-1019, 395)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/9LeftSpawn/AreaCollider" unique_id=1474721415]
@@ -297,7 +429,6 @@ scale = Vector2(1.6036364, 1.3307693)
 texture = ExtResource("14_x7yss")
 
 [node name="AreaCollider" type="StaticBody2D" parent="Platforms/13Floor" unique_id=1054634452]
-visible = false
 position = Vector2(22, 577)
 
 [node name="CollisionShape2D4" type="CollisionShape2D" parent="Platforms/13Floor/AreaCollider" unique_id=558133317]
@@ -326,8 +457,8 @@ texture = ExtResource("16_j4nna")
 
 [node name="16Black" type="Sprite2D" parent="." unique_id=1445426533]
 z_index = 10
-position = Vector2(1134.5001, 788.99994)
-scale = Vector2(1.2659092, 1.3153846)
+position = Vector2(1134.5001, 981.5)
+scale = Vector2(1.2659092, 1.6115386)
 texture = ExtResource("17_67m3u")
 
 [node name="Boomerang Collider" type="StaticBody2D" parent="." unique_id=913139937]
@@ -358,7 +489,7 @@ one_way_collision = true
 z_index = 20
 
 [node name="8" type="Sprite2D" parent="FRAMING_ONLY" unique_id=744845367]
-position = Vector2(627, 185)
+position = Vector2(682, 185)
 texture = ExtResource("9_jxjft")
 
 [node name="10" type="Sprite2D" parent="FRAMING_ONLY" unique_id=306686699]
@@ -375,3 +506,20 @@ texture = ExtResource("11_c0a7n")
 position = Vector2(1497, -269)
 scale = Vector2(1.0495455, 1.1500001)
 texture = ExtResource("13_02wlm")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1758645057]
+z_index = -15
+material = SubResource("ShaderMaterial_s3x7s")
+offset_left = 335.0
+offset_top = -588.0
+offset_right = 2289.0
+offset_bottom = 1864.0
+
+[node name="ColorRect2" type="ColorRect" parent="." unique_id=59495210]
+self_modulate = Color(1, 1, 1, 0.31764707)
+z_index = -5
+material = SubResource("ShaderMaterial_3q5lw")
+offset_left = -483.0
+offset_top = -162.0
+offset_right = 2461.0
+offset_bottom = 1600.0
