@@ -11,9 +11,11 @@ radius = 23.194826
 radius = 37.215588
 
 [node name="Boomerang" type="CharacterBody2D" unique_id=97093064]
+light_mask = 0
 collision_layer = 128
 collision_mask = 261
 script = ExtResource("1_1kak0")
+throw_speed = 1800.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=26992954]
 position = Vector2(0, 9.536743e-07)

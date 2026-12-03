@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://glto8vb84ump" path="res://Assets/Slime/Sideeyesopen.png" id="7_h4iuc"]
 [ext_resource type="PackedScene" uid="uid://pvdq32d33fux" path="res://Scenes/UI/droppy_hp.tscn" id="14_7dp3o"]
 [ext_resource type="Texture2D" uid="uid://dy17o6dllew16" path="res://Assets/No Bloom effect/HP BAR OUTLINE.png" id="15_h4iuc"]
+[ext_resource type="Texture2D" uid="uid://dif18f13kusu3" path="res://Assets/radical_light.tres" id="17_qqcod"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_s3x7s"]
 animations = [{
@@ -73,8 +74,8 @@ radius = 33.990814
 height = 102.02898
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_s3x7s"]
-radius = 42.999954
-height = 133.99986
+radius = 58.99845
+height = 176.0028
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_3q5lw"]
 radius = 36.97589
@@ -91,7 +92,7 @@ fill_to = Vector2(0.85294116, 0.1764706)
 
 [node name="player" type="CharacterBody2D" unique_id=1327922490 groups=["player"]]
 light_mask = 8
-z_index = 2
+z_index = 5
 collision_layer = 2
 collision_mask = 33
 script = ExtResource("1_v0iea")
@@ -195,7 +196,6 @@ damage = 40.0
 metadata/_custom_type_script = "uid://cbngknfswjmwb"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SlamHitBox" unique_id=1410678000]
-visible = false
 position = Vector2(-1.1920929e-07, -32)
 rotation = 1.5722879
 shape = SubResource("CapsuleShape2D_s3x7s")
@@ -219,23 +219,34 @@ script = ExtResource("4_vgqql")
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=140139189]
 
 [node name="DroppyHP" parent="CanvasLayer" unique_id=511356683 instance=ExtResource("14_7dp3o")]
+light_mask = 32
 offset_left = 88.11383
 offset_top = 56.0
 offset_right = 371.23883
 offset_bottom = 71.0
 
 [node name="HpBarOutline" type="Sprite2D" parent="CanvasLayer" unique_id=87792253]
+light_mask = 33
 position = Vector2(72, 57.000004)
 scale = Vector2(0.13994168, 0.13576432)
 texture = ExtResource("15_h4iuc")
 region_enabled = true
 region_rect = Rect2(21, -16, 343, 347)
 
+[node name="PointLight2D" type="PointLight2D" parent="CanvasLayer" unique_id=477709859]
+position = Vector2(204, 62)
+scale = Vector2(5.5625, 0.59374994)
+energy = 8.37
+texture = ExtResource("17_qqcod")
+
 [node name="PointLight2D" type="PointLight2D" parent="." unique_id=112759378]
+light_mask = 8
 position = Vector2(0, -46)
 scale = Vector2(6.383346, 5.9300947)
-color = Color(0.28146222, 0.53698266, 0.53698266, 1)
+color = Color(0.26958007, 0.49085099, 0.49071443, 1)
 shadow_enabled = true
+shadow_filter = 2
+shadow_item_cull_mask = 8
 texture = SubResource("GradientTexture2D_kx0mk")
 offset = Vector2(0.5, 0.5)
 

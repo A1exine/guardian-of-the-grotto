@@ -16,7 +16,7 @@ var bounce_count: int = 0
 @export var return_speed: float = 1450.0
 @export var return_accel: float = 3500.0
 @export var spin_speed: float = 26.0
-@export var boomerang_damage: float = 25.0
+@export var boomerang_damage: float = 15.0
 
 var return_time: float = 0.0
 var slowmo_triggered: bool = false
@@ -156,14 +156,16 @@ func _on_boomerang_hitbox_area_entered(area: Area2D) -> void:
 		return
 	if not BoomerangHitBox.can_hit(enemy):
 		return
-
+		
+	if enemy.has_method("take_damage"):
+		enemy.take_damage(boomerang_damage, true)
+			
 	if enemy.has_method("apply_slime"):
 		enemy.apply_slime()
 	else:
 		enemy.set("is_slimed", true)
 
-	if enemy.has_method("take_damage"):
-		enemy.take_damage(hit_damage)
+	
 
 	bounce_count = min(max_bounces, bounce_count + 1)
 

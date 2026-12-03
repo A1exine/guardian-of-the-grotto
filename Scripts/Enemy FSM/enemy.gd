@@ -12,6 +12,7 @@ extends CharacterBody2D
 @onready var water_mark: ColorRect = $WaterMark
 @onready var attack_hitbox: Area2D = $AttackHitBox
 @onready var hurtbox: Area2D = $HurtBox
+@onready var damage_numbers_origin: Node2D = $DamageNumbersOrigin
 
 var current_hp: float
 var is_slimed: bool = false
@@ -22,6 +23,8 @@ var carried_water: float = 0.0
 var spawn_x: float
 var pool_x: float
 var player_ref: Node2D = null
+var _hit_tween: Tween
+var hurt_timer: float = 0.0
 
 func _ready() -> void:
 	add_to_group("enemies")
@@ -52,6 +55,12 @@ func _physics_process(delta: float) -> void:
 		return
 		
 	velocity.y += 1800.0 * delta
+	
+	if hurt_timer > 0.0:
+		hurt_timer -= delta
+		velocity.x = move_toward(velocity.x, 0.0, 1400.0 * delta)
+		move_and_slide()
+		return
 	
 	# 1. Lock movement while swinging the sword
 	if is_attacking:
@@ -141,34 +150,58 @@ func _on_animation_finished() -> void:
 			attack_hitbox.monitorable = false
 		_play_anim("idle")
 
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, from_boomerang: bool = false, source_x: float = global_position.x) -> void:
 	if is_dead:
 		return
-		
+
 	current_hp = max(0.0, current_hp - amount)
 	if hp_bar:
 		hp_bar.health = current_hp
-		
+
+	# Interrupt sword swing if mid-attack
+	is_attacking = false
+	if attack_hitbox:
+		attack_hitbox.set_deferred("monitoring", false)
+		attack_hitbox.set_deferred("monitorable", false)
+
+	var knock_dir: float = signf(global_position.x - source_x)
+	if knock_dir == 0.0 and anim_sprite:
+		knock_dir = 1.0 if anim_sprite.flip_h else -1.0
+	velocity = Vector2(knock_dir * 260.0, -160.0)
+	hurt_timer = 0.16
+
 	_flash_hit()
-	
+
+	var hit_type := DamageNumbers.HitType.NORMAL
+	if from_boomerang:
+		hit_type = DamageNumbers.HitType.BOOMERANG
+	elif is_slimed:
+		hit_type = DamageNumbers.HitType.SLIMED_CRIT
+
+	if damage_numbers_origin:
+		DamageNumbers.display_number(amount, damage_numbers_origin.global_position, hit_type)
+
 	if current_hp <= 0.0:
 		_die()
 	
-
 func apply_slime() -> void:
 	is_slimed = true
 	if anim_sprite and not is_dead:
-		anim_sprite.modulate = Color(0.55, 1.0, 0.85, 1.0)
-
+		if _hit_tween and _hit_tween.is_valid():
+			_hit_tween.kill()
+		anim_sprite.modulate = Color(0.45, 1.0, 0.85, 1.0)
+		anim_sprite.speed_scale = 0.7
 
 func _flash_hit() -> void:
 	if not anim_sprite:
 		return
-	var base_tint := Color(0.55, 1.0, 0.85, 1.0) if is_slimed else Color.WHITE
+	if _hit_tween and _hit_tween.is_valid():
+		_hit_tween.kill()
+		
+	var base_tint := Color(0.45, 1.0, 0.85, 1.0) if is_slimed else Color.WHITE
 	anim_sprite.modulate = Color(2.2, 0.7, 0.7, 1.0)
-	var tween := create_tween()
-	tween.tween_property(anim_sprite, "modulate", base_tint, 0.12)
-
+	_hit_tween = create_tween()
+	_hit_tween.tween_property(anim_sprite, "modulate", base_tint, 0.12)
 
 func _die() -> void:
 	if is_dead:

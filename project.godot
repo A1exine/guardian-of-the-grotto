@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 [autoload]
 
 GameManager="*uid://bcjmlr0d2omkh"
+DamageNumbers="*uid://6qskrij5yteo"
 
 [display]
 

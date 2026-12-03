@@ -20,7 +20,7 @@ const BOOMERANG_SCENE: PackedScene = preload("res://Scenes/boomerang.tscn")
 @onready var visual: Node2D = $Visual
 @onready var hp_bar: ProgressBar = $CanvasLayer/DroppyHP
 
-const RUN_SPEED: float = 800.0
+const RUN_SPEED: float = 900.0
 const RUN_JUMP_HEIGHT: float = -1100.0
 const JUMP_RELEASE_MULTIPLIER: float = 0.5
 
@@ -501,10 +501,12 @@ func _trigger_plunge_slam() -> void:
 		if area is HurtBox and is_instance_valid(target) and SlamHitBox.can_hit(target):
 			if target.has_method("take_damage"):
 				var final_damage: float = slam_damage * 1.5 if target.get("is_slimed") else slam_damage
-				target.take_damage(final_damage)
-
+				target.take_damage(final_damage, false, global_position.x)
+				
+	
 	await get_tree().create_timer(0.12).timeout
 	SlamShape.disabled = true
+
 
 func take_damage(amount: float, source_x: float = global_position.x) -> void:
 	if not is_alive or invuln_timer > 0.0 or is_dashing:
@@ -580,5 +582,5 @@ func set_catch_slowmo(active: bool) -> void:
 	if _slowmo_active == active or get_tree().paused:
 		return
 	_slowmo_active = active
-	Engine.time_scale = 0.9 if active else 1.0
+	Engine.time_scale = 0.8 if active else 1.0
 #endregion

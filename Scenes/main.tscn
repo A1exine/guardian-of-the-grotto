@@ -6,20 +6,11 @@
 [ext_resource type="PackedScene" uid="uid://55k24d1pdrep" path="res://Scenes/holywater.tscn" id="5_kry3j"]
 [ext_resource type="PackedScene" uid="uid://dnin57obbgv4t" path="res://Scenes/background.tscn" id="6_21xkr"]
 
-[sub_resource type="Environment" id="Environment_s3x7s"]
-background_mode = 3
-glow_enabled = true
-glow_intensity = 0.27
-glow_bloom = 0.61
-glow_hdr_threshold = 1.18
-glow_hdr_scale = 0.4
-glow_hdr_luminance_cap = 0.54
-
 [node name="Main" type="Node2D" unique_id=182666557]
 
 [node name="Background" parent="." unique_id=363426372 instance=ExtResource("6_21xkr")]
 scroll_scale = Vector2(1.1, 1.1)
-scroll_offset = Vector2(-5, -40)
+scroll_offset = Vector2(16, 3)
 
 [node name="Holy water" parent="." unique_id=1090232340 instance=ExtResource("5_kry3j")]
 position = Vector2(1145, 1144)
@@ -50,6 +41,3 @@ position = Vector2(1474, 1165)
 
 [node name="Enemy4" parent="enemies" unique_id=1198656776 instance=ExtResource("4_jjvhh")]
 position = Vector2(885, 1160)
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=533937001]
-environment = SubResource("Environment_s3x7s")
