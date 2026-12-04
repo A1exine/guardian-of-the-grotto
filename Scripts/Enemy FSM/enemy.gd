@@ -1,3 +1,5 @@
+class_name Enemy
+
 extends CharacterBody2D
 
 @export var max_hp: float = 50.0
@@ -9,7 +11,7 @@ extends CharacterBody2D
 
 @onready var hp_bar: ProgressBar = $EnemyHP
 @onready var anim_sprite: AnimatedSprite2D = $AnimatedSprite2D
-@onready var water_mark: ColorRect = $WaterMark
+@onready var water_mark: Sprite2D = $WaterMark
 @onready var attack_hitbox: Area2D = $AttackHitBox
 @onready var hurtbox: Area2D = $HurtBox
 @onready var damage_numbers_origin: Node2D = $DamageNumbersOrigin
@@ -190,7 +192,7 @@ func apply_slime() -> void:
 		if _hit_tween and _hit_tween.is_valid():
 			_hit_tween.kill()
 		anim_sprite.modulate = Color(0.45, 1.0, 0.85, 1.0)
-		anim_sprite.speed_scale = 0.7
+		anim_sprite.speed_scale = 0.8
 
 func _flash_hit() -> void:
 	if not anim_sprite:
@@ -202,6 +204,19 @@ func _flash_hit() -> void:
 	anim_sprite.modulate = Color(2.2, 0.7, 0.7, 1.0)
 	_hit_tween = create_tween()
 	_hit_tween.tween_property(anim_sprite, "modulate", base_tint, 0.12)
+
+
+func apply_knockback(impulse: Vector2, stun_duration: float = 0.28) -> void:
+	if is_dead:
+		return
+
+	is_attacking = false
+	if attack_hitbox:
+		attack_hitbox.set_deferred("monitoring", false)
+		attack_hitbox.set_deferred("monitorable", false)
+
+	velocity = impulse
+	hurt_timer = stun_duration
 
 func _die() -> void:
 	if is_dead:

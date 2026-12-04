@@ -1,0 +1,214 @@
+[gd_scene format=3 uid="uid://cbaubos037hfm"]
+
+[ext_resource type="Script" uid="uid://d022qb7etpdfu" path="res://Scripts/Enemy FSM/enemy.gd" id="1_wjc22"]
+[ext_resource type="Texture2D" uid="uid://dfot6s1kjjhgr" path="res://Assets/Water Droplet.PNG" id="2_i1mwy"]
+[ext_resource type="Texture2D" uid="uid://cb0hdc72g1j5l" path="res://Assets/Swordsman/Attack PNGs/Attack PNGs/#1 Attack.PNG" id="3_3cchg"]
+[ext_resource type="Texture2D" uid="uid://br85cmvxy8ie4" path="res://Assets/Swordsman/Attack PNGs/Attack PNGs/#2 Attack.PNG" id="4_h75oj"]
+[ext_resource type="Texture2D" uid="uid://bnyjw1r4s5pwp" path="res://Assets/Swordsman/Attack PNGs/Attack PNGs/#3 Attack.PNG" id="5_m5s3o"]
+[ext_resource type="Texture2D" uid="uid://dgyo43s7du46h" path="res://Assets/Swordsman/Attack PNGs/Attack PNGs/#4 Attack.PNG" id="6_xd2d0"]
+[ext_resource type="Texture2D" uid="uid://b1fqumqvcr0er" path="res://Assets/Swordsman/Attack PNGs/Attack PNGs/#5 Attack.PNG" id="7_3hlil"]
+[ext_resource type="Texture2D" uid="uid://bjoqlrrsceulu" path="res://Assets/Swordsman/Attack PNGs/Attack PNGs/#6 Attack.PNG" id="8_tshiv"]
+[ext_resource type="Texture2D" uid="uid://b6vfftn4fg0ls" path="res://Assets/Swordsman/Swordsman PNGs/Falling.PNG" id="9_3f3ji"]
+[ext_resource type="Texture2D" uid="uid://ddrqxvrqoku78" path="res://Assets/Swordsman/Swordsman PNGs/Idle pose.PNG" id="10_04vwf"]
+[ext_resource type="Texture2D" uid="uid://df0r8x8tgijbk" path="res://Assets/Swordsman/Swordsman PNGs/FPS 4 Running PNGs/#1 Running.PNG" id="11_r6e0y"]
+[ext_resource type="Texture2D" uid="uid://dxcsrkehhqv8a" path="res://Assets/Swordsman/Swordsman PNGs/FPS 4 Running PNGs/#2 Running.PNG" id="12_agxty"]
+[ext_resource type="Texture2D" uid="uid://bmxis5jtbb27s" path="res://Assets/Swordsman/Swordsman PNGs/FPS 4 Running PNGs/#3 Running.PNG" id="13_4i4da"]
+[ext_resource type="Texture2D" uid="uid://dwr25667v3oje" path="res://Assets/Swordsman/Swordsman PNGs/FPS 4 Running PNGs/#4 Running.PNG" id="14_pjt4m"]
+[ext_resource type="Texture2D" uid="uid://vt532pa27lid" path="res://Assets/Swordsman/Swordsman PNGs/FPS 3 Walking PNGs/#1 Walking.PNG" id="15_4fwvb"]
+[ext_resource type="Texture2D" uid="uid://bew3714j7svle" path="res://Assets/Swordsman/Swordsman PNGs/FPS 3 Walking PNGs/#2 Walking.PNG" id="16_ih0y8"]
+[ext_resource type="Texture2D" uid="uid://cxb3dj00pjevy" path="res://Assets/Swordsman/Swordsman PNGs/FPS 3 Walking PNGs/#3 Walking.PNG" id="17_imsn2"]
+[ext_resource type="Texture2D" uid="uid://cua08m2wt3n7n" path="res://Assets/Swordsman/Swordsman PNGs/FPS 3 Walking PNGs/#4 Walking.PNG" id="18_o0og5"]
+[ext_resource type="Script" uid="uid://dukrtybqnv0q" path="res://Scripts/hurtbox.gd" id="19_n44a0"]
+[ext_resource type="PackedScene" uid="uid://dn0xpq1uvi0hv" path="res://Scenes/UI/enemy_hp.tscn" id="20_74a3q"]
+[ext_resource type="Script" uid="uid://cbngknfswjmwb" path="res://Scripts/hitbox.gd" id="21_7y1xq"]
+[ext_resource type="Script" uid="uid://bws0b585afvd5" path="res://Scripts/Cast shadow/cast_shadow.gd" id="22_ho1tn"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qjcj6"]
+atlas = ExtResource("9_3f3ji")
+region = Rect2(0, 0, 1869, 1757)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ghaa6"]
+atlas = ExtResource("10_04vwf")
+region = Rect2(0, 0, 1869, 1757)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_s3x7s"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_3cchg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_h75oj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_m5s3o")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_xd2d0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_3hlil")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_tshiv")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qjcj6")
+}],
+"loop": 1,
+"name": &"fall",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ghaa6")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_r6e0y")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_agxty")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_4i4da")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_pjt4m")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("15_4fwvb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_ih0y8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_imsn2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_o0og5")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 5.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_0830c"]
+radius = 28.0
+height = 112.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ghaa6"]
+radius = 102.0
+height = 384.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_l78km"]
+size = Vector2(224.5, 243.5)
+
+[sub_resource type="Gradient" id="Gradient_l6n3p"]
+offsets = PackedFloat32Array(0.5566038, 0.9339623)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_vh8xy"]
+gradient = SubResource("Gradient_l6n3p")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_fs7ks"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_qjcj6"]
+gradient = SubResource("Gradient_fs7ks")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Enemy" type="CharacterBody2D" unique_id=1394862236]
+collision_layer = 4
+script = ExtResource("1_wjc22")
+metadata/_custom_type_script = "uid://d022qb7etpdfu"
+
+[node name="WaterMark" type="Sprite2D" parent="." unique_id=1889582004]
+modulate = Color(0.3528112, 0.9999998, 0.9998229, 1)
+position = Vector2(0, -344)
+scale = Vector2(0.02, 0.02)
+texture = ExtResource("2_i1mwy")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=99451762]
+position = Vector2(-3.8146973e-06, -116)
+scale = Vector2(0.15, 0.15)
+sprite_frames = SubResource("SpriteFrames_s3x7s")
+animation = &"attack"
+offset = Vector2(440, -260)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=518640084]
+position = Vector2(0, -57)
+shape = SubResource("CapsuleShape2D_0830c")
+
+[node name="HurtBox" type="Area2D" parent="." unique_id=66381421]
+collision_layer = 64
+collision_mask = 8
+monitoring = false
+script = ExtResource("19_n44a0")
+metadata/_custom_type_script = "uid://dukrtybqnv0q"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBox" unique_id=1716765192]
+visible = false
+position = Vector2(-6, -156)
+shape = SubResource("CapsuleShape2D_ghaa6")
+
+[node name="EnemyHP" parent="." unique_id=511356683 instance=ExtResource("20_74a3q")]
+offset_left = -52.0
+offset_top = -310.0
+offset_right = 51.0
+offset_bottom = -300.0
+
+[node name="AttackHitBox" type="Area2D" parent="." unique_id=141483288]
+visible = false
+collision_layer = 32
+collision_mask = 16
+script = ExtResource("21_7y1xq")
+damage = 12.0
+metadata/_custom_type_script = "uid://cbngknfswjmwb"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitBox" unique_id=1670796196]
+position = Vector2(84.75, -132.75)
+shape = SubResource("RectangleShape2D_l78km")
+
+[node name="DamageNumbersOrigin" type="Node2D" parent="." unique_id=970687515]
+position = Vector2(0, -310)
+
+[node name="CastShadow" type="Node2D" parent="." unique_id=1856331188]
+modulate = Color(1, 1, 1, 0.5254902)
+show_behind_parent = true
+script = ExtResource("22_ho1tn")
+
+[node name="shadow1" type="Sprite2D" parent="CastShadow" unique_id=1267670100]
+modulate = Color(0.011764706, 0.05490196, 0.1764706, 0.61960787)
+scale = Vector2(2.3710938, 0.43359375)
+texture = SubResource("GradientTexture2D_vh8xy")
+
+[node name="RayCast2D" type="RayCast2D" parent="CastShadow" unique_id=855395198]
+target_position = Vector2(0, 500)
+
+[node name="shadow" type="PointLight2D" parent="CastShadow" unique_id=1195531052]
+position = Vector2(0.9999999, -2.999999)
+scale = Vector2(3.34375, 0.671875)
+energy = 1.55
+blend_mode = 1
+range_item_cull_mask = 4
+texture = SubResource("GradientTexture2D_qjcj6")

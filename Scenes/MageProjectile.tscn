@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://b08abovngsruw"]
+
+[ext_resource type="Texture2D" uid="uid://b5om1wtr4luel" path="res://Assets/Mage/Mage PNGs/Shooter.png" id="1_612g8"]
+[ext_resource type="Script" uid="uid://be05lesy18uis" path="res://Scenes/mage_projectile.gd" id="1_c0udr"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_s3x7s"]
+radius = 10.999999
+height = 102.0
+
+[node name="Area2D" type="Area2D" unique_id=270188912]
+collision_layer = 32
+collision_mask = 17
+script = ExtResource("1_c0udr")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=17680523]
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("1_612g8")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1776134714]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_s3x7s")

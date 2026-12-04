@@ -1,0 +1,159 @@
+[gd_scene format=3 uid="uid://bjjafp7cck48d"]
+
+[ext_resource type="Script" uid="uid://duved6gsj6rwb" path="res://Scenes/mage.gd" id="1_q23kb"]
+[ext_resource type="Texture2D" uid="uid://dfot6s1kjjhgr" path="res://Assets/Water Droplet.PNG" id="2_m5o0p"]
+[ext_resource type="Texture2D" uid="uid://bjqp2jalimes5" path="res://Assets/Mage/Mage PNGs/Attack PNGs/1.png" id="3_q23kb"]
+[ext_resource type="Texture2D" uid="uid://d10eq87v1h7vu" path="res://Assets/Mage/Mage PNGs/Attack PNGs/2.png" id="4_pvuf5"]
+[ext_resource type="Texture2D" uid="uid://kkqxuy5hkxh5" path="res://Assets/Mage/Mage PNGs/Attack PNGs/3.png" id="5_f8krw"]
+[ext_resource type="Texture2D" uid="uid://qm8phyuxfifi" path="res://Assets/Mage/Mage PNGs/Attack PNGs/4.png" id="6_jwa5v"]
+[ext_resource type="Texture2D" uid="uid://2kumevubtyxr" path="res://Assets/Mage/Mage PNGs/Attack PNGs/5.png" id="7_4x5sc"]
+[ext_resource type="Texture2D" uid="uid://0wko1dhn8wpv" path="res://Assets/Mage/Mage PNGs/Attack PNGs/6.png" id="8_ahi3q"]
+[ext_resource type="Texture2D" uid="uid://b1ygaqwydao7v" path="res://Assets/Mage/Mage PNGs/Idle_Walking(Levitating) PNGs/1.png" id="9_vus5s"]
+[ext_resource type="Texture2D" uid="uid://cut880l3y1pv8" path="res://Assets/Mage/Mage PNGs/Idle_Walking(Levitating) PNGs/2.png" id="10_41it5"]
+[ext_resource type="Script" uid="uid://dukrtybqnv0q" path="res://Scripts/hurtbox.gd" id="19_vpqii"]
+[ext_resource type="PackedScene" uid="uid://dn0xpq1uvi0hv" path="res://Scenes/UI/enemy_hp.tscn" id="20_ylvxf"]
+[ext_resource type="Script" uid="uid://cbngknfswjmwb" path="res://Scripts/hitbox.gd" id="21_jjpvi"]
+[ext_resource type="Script" uid="uid://bws0b585afvd5" path="res://Scripts/Cast shadow/cast_shadow.gd" id="22_lx5gj"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_s3x7s"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_q23kb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_pvuf5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_f8krw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_jwa5v")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_4x5sc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_ahi3q")
+}],
+"loop": 2,
+"name": &"attack",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_vus5s")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_41it5")
+}],
+"loop": 1,
+"name": &"idle_hover",
+"speed": 5.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_0830c"]
+radius = 28.0
+height = 112.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ghaa6"]
+radius = 102.0
+height = 384.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_l78km"]
+size = Vector2(224.5, 243.5)
+
+[sub_resource type="Gradient" id="Gradient_l6n3p"]
+offsets = PackedFloat32Array(0.5566038, 0.9339623)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_vh8xy"]
+gradient = SubResource("Gradient_l6n3p")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_fs7ks"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_qjcj6"]
+gradient = SubResource("Gradient_fs7ks")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Enemy" type="CharacterBody2D" unique_id=1822137487]
+collision_layer = 4
+script = ExtResource("1_q23kb")
+attack_damage = 15.0
+
+[node name="WaterMark" type="Sprite2D" parent="." unique_id=1889582004]
+modulate = Color(0.3528112, 0.9999998, 0.9998229, 1)
+position = Vector2(0, -393)
+scale = Vector2(0.02, 0.02)
+texture = ExtResource("2_m5o0p")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=99451762]
+position = Vector2(0, -205)
+scale = Vector2(0.15, 0.15)
+sprite_frames = SubResource("SpriteFrames_s3x7s")
+animation = &"idle_hover"
+offset = Vector2(440, -200)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=518640084]
+position = Vector2(0, -57)
+shape = SubResource("CapsuleShape2D_0830c")
+
+[node name="HurtBox" type="Area2D" parent="." unique_id=66381421]
+collision_layer = 64
+collision_mask = 8
+monitoring = false
+script = ExtResource("19_vpqii")
+metadata/_custom_type_script = "uid://dukrtybqnv0q"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBox" unique_id=1716765192]
+visible = false
+position = Vector2(-6, -156)
+shape = SubResource("CapsuleShape2D_ghaa6")
+
+[node name="EnemyHP" parent="." unique_id=511356683 instance=ExtResource("20_ylvxf")]
+offset_left = -52.0
+offset_top = -346.0
+offset_right = 51.0
+offset_bottom = -336.0
+
+[node name="AttackHitBox" type="Area2D" parent="." unique_id=141483288]
+visible = false
+collision_layer = 32
+collision_mask = 16
+script = ExtResource("21_jjpvi")
+damage = 12.0
+metadata/_custom_type_script = "uid://cbngknfswjmwb"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitBox" unique_id=1670796196]
+position = Vector2(84.75, -132.75)
+shape = SubResource("RectangleShape2D_l78km")
+
+[node name="DamageNumbersOrigin" type="Node2D" parent="." unique_id=970687515]
+position = Vector2(0, -310)
+
+[node name="CastShadow" type="Node2D" parent="." unique_id=1856331188]
+modulate = Color(1, 1, 1, 0.5254902)
+show_behind_parent = true
+script = ExtResource("22_lx5gj")
+
+[node name="shadow1" type="Sprite2D" parent="CastShadow" unique_id=1267670100]
+modulate = Color(0.011764706, 0.05490196, 0.1764706, 0.61960787)
+scale = Vector2(2.3710938, 0.43359375)
+texture = SubResource("GradientTexture2D_vh8xy")
+
+[node name="RayCast2D" type="RayCast2D" parent="CastShadow" unique_id=855395198]
+target_position = Vector2(0, 500)
+
+[node name="shadow" type="PointLight2D" parent="CastShadow" unique_id=1195531052]
+position = Vector2(0.9999999, -2.999999)
+scale = Vector2(3.34375, 0.671875)
+energy = 1.55
+blend_mode = 1
+range_item_cull_mask = 4
+texture = SubResource("GradientTexture2D_qjcj6")

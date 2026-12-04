@@ -90,8 +90,6 @@ func _draw() -> void:
 func _input(event) -> void:
 	if event.is_action_pressed("throw_recall"):
 		if get_parent().is_boomerang_out:
-			if is_instance_valid(get_parent().active_boomerang):
-				get_parent().active_boomerang.recall()
 			return
 		touch_down = true
 		position_start = get_global_mouse_position()

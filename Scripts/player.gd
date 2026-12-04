@@ -18,7 +18,14 @@ const BOOMERANG_SCENE: PackedScene = preload("res://Scenes/boomerang.tscn")
 @onready var SlamShape: CollisionShape2D = $SlamHitBox/CollisionShape2D
 
 @onready var visual: Node2D = $Visual
-@onready var hp_bar: ProgressBar = $CanvasLayer/DroppyHP
+@onready var hp_bar: ProgressBar = $CanvasLayer/HP/DroppyHP
+@onready var ThrowCooldownTimer: Timer = $ThrowCooldownTimer
+@onready var cooldown_visual: Control = $CanvasLayer/CooldownVisual
+@onready var cooldown_label: Label = $CanvasLayer/CooldownLabel
+@onready var cooldown_fill: CanvasItem = $CanvasLayer/CooldownVisual/Fill
+@onready var cd_glow: PointLight2D = $CanvasLayer/CooldownVisual/CDGlow
+
+@onready var catch_ring: CatchRing = $CatchRing
 
 const RUN_SPEED: float = 900.0
 const RUN_JUMP_HEIGHT: float = -1100.0
@@ -44,7 +51,7 @@ const AIR_DASH_ARC_VELOCITY: float = -240.0
 # ==============================================================================
 @export var jump_height: float = -1200.0
 @export var current_speed: float = 350.0
-@export var max_speed: float = 1150.0
+@export var max_speed: float = 2000.0
 @export var gravity_normal: float = 2500.0
 @export var gravity_wall: float = 250.0
 @export var max_fall_speed: float = 1400.0
@@ -64,9 +71,19 @@ const AIR_DASH_ARC_VELOCITY: float = -240.0
 @export var boomerang_hp_cost: float = 12.0
 @export var slam_damage: float = 40.0
 @export var slam_radius_mult: float = 1.0
+@export var perfect_shockwave_damage: float = 30.0
+@export var good_shockwave_damage: float = 15.0
+@export var max_shockwave_bounce_mult: int = 5
+@export var throw_cooldown: float = 5.0
+@export var miss_cooldown_penalty: float = 7.0
 @export var has_kinetic_rebound: bool = false
 @export var has_viscous_trail: bool = false
 @export var has_heavy_splash: bool = false
+@export var perfect_knockback_force: float = 1000.0
+@export var good_knockback_force: float = 500.0
+@export var perfect_knockback_radius: float = 460.0
+@export var good_knockback_radius: float = 240.0
+
 
 @export_group("Jelly Squash Spring")
 @export var squash_spring: float = 380.0
@@ -107,7 +124,6 @@ var temp_spent_hp: float = 0.0
 
 var is_alive: bool = true
 var invuln_timer: float = 0.0
-var _slowmo_active: bool = false
 #endregion
 
 #region LIFECYCLE & TIMERS
@@ -123,12 +139,26 @@ func _physics_process(delta: float) -> void:
 
 	visual.update_state(
 		look_dir_x,
-		Input.is_action_pressed("throw_recall") and not is_boomerang_out,
+		Input.is_action_pressed("throw_recall") and can_throw_boomerang(),
 		is_dashing,
 		is_plunging,
 		is_on_wall() and not is_on_floor(),
 		not is_on_floor()
 	)
+
+	if not ThrowCooldownTimer.is_stopped():
+		cooldown_label.visible = true
+		cd_glow.enabled = false
+		cooldown_label.text = "%.1f" % ThrowCooldownTimer.time_left
+		cooldown_visual.modulate = Color(0.638, 0.638, 0.638, 0.851)
+	elif is_boomerang_out:
+		cooldown_label.visible = false
+		cd_glow.enabled = false
+	else:
+		cooldown_label.visible = false
+		cd_glow.enabled = true
+		cooldown_visual.modulate = Color(1.0, 1.0, 1.0, 1.0)
+		cd_glow.modulate = Color(0.18, 0.737, 1.0, 1.0)
 
 	var x_input: float = get_x_input()
 
@@ -144,7 +174,7 @@ func _physics_process(delta: float) -> void:
 	var pre_land_vy: float = velocity.y
 	was_on_floor = is_on_floor()
 	move_and_slide()
-		
+
 	handle_landing_effects(was_on_floor, pre_land_vy, x_input)
 	update_squash_and_stretch(delta)
 
@@ -355,7 +385,7 @@ func apply_plunge(delta: float) -> void:
 	is_wall_jumping = false
 	if not is_plunging:
 		SlamHitBox.reset_hits()
-		apply_squash_impulse(7.5) # Stretch vertically as plunge starts
+		apply_squash_impulse(7.5)
 	SlamShape.disabled = false
 	is_plunging = true
 	has_plunged = true
@@ -414,7 +444,6 @@ func handle_landing_effects(was_grounded: bool, pre_land_vy: float, x_input: flo
 #endregion
 
 #region VISUAL FUNCTIONS
-
 func apply_squash_impulse(impulse: float) -> void:
 	squash_velocity += impulse
 
@@ -456,33 +485,52 @@ func update_squash_and_stretch(delta: float) -> void:
 	var half_h: float = 50.0 * base_visual_scale.y * mass_scale
 	visual.position = Vector2(-sin(visual.rotation) * half_h, (cos(visual.rotation) - 1.0) * half_h)
 
-	if _slowmo_active:
-		visual.modulate = visual.modulate.lerp(Color(0.589, 0.589, 0.589, 1.0), 15.0 * delta)
-	else:
-		visual.modulate = visual.modulate.lerp(Color.WHITE, 15.0 * delta)
+	visual.modulate = visual.modulate.lerp(Color.WHITE, 15.0 * delta)
 #endregion
 
 #region COMBAT & BOOMERANG
-func set_boomerang_out(out: bool, catch_success: bool = true) -> void:
+
+func can_throw_boomerang() -> bool:
+	return not is_boomerang_out and ThrowCooldownTimer.is_stopped()
+
+func set_boomerang_out(out: bool, catch_grade: int = 2) -> void:
 	is_boomerang_out = out
 	mass_scale = 0.8 if out else 1.0
 
 	if out:
+		if is_instance_valid(catch_ring):
+			catch_ring.reset_ring()
 		spend_temp_hp_for_throw()
 		apply_squash_impulse(6.0)
 	else:
-		set_catch_slowmo(false)
-		resolve_boomerang_catch(catch_success)
-		apply_squash_impulse(-7.5 if catch_success else -4.0)
-		if catch_success and visual.has_method("trigger_happy"):
-			visual.trigger_happy(0.6)
+		var is_caught := catch_grade > 0
+		var is_perfect := catch_grade == 2
+
+		resolve_boomerang_catch(catch_grade)
+
+		if is_perfect:
+			ThrowCooldownTimer.stop()
+			apply_squash_impulse(-9.5)
+			if visual.has_method("trigger_happy"):
+				visual.trigger_happy(0.6)
+		else:
+			ThrowCooldownTimer.start(throw_cooldown if is_caught else miss_cooldown_penalty)
+			take_damage(0.0, global_position.x, true)
+			
+		if is_caught:
+			var bounces: int = 0
+			if is_instance_valid(active_boomerang) and active_boomerang.get("bounce_count") != null:
+				bounces = active_boomerang.get("bounce_count")
+			_trigger_catch_knockback(is_perfect, bounces)
+		elif is_instance_valid(catch_ring):
+			catch_ring.play_burst(0)
 
 	velocity.y = transition_jump
 	CollisionShape.scale = Vector2.ONE * mass_scale
 	CollisionShape.position.y = base_collision_pos.y + (1.0 - mass_scale) * collision_half_height
 
 func _on_aim_released(vector: Variant) -> void:
-	if is_boomerang_out or vector.length() < 5.0:
+	if not can_throw_boomerang() or vector.length() < 5.0:
 		return
 	set_boomerang_out(true)
 
@@ -502,26 +550,28 @@ func _trigger_plunge_slam() -> void:
 			if target.has_method("take_damage"):
 				var final_damage: float = slam_damage * 1.5 if target.get("is_slimed") else slam_damage
 				target.take_damage(final_damage, false, global_position.x)
-				
-	
+
 	await get_tree().create_timer(0.12).timeout
 	SlamShape.disabled = true
 
-
-func take_damage(amount: float, source_x: float = global_position.x) -> void:
-	if not is_alive or invuln_timer > 0.0 or is_dashing:
+func take_damage(amount: float, source_x: float = global_position.x, is_catch_penalty: bool = false) -> void:
+	if not is_alive:
+		return
+	if not is_catch_penalty and (invuln_timer > 0.0 or is_dashing):
 		return
 
-	current_hp = max(0.0, current_hp - amount)
-	invuln_timer = 0.65
+	if amount > 0.0:
+		current_hp = max(0.0, current_hp - amount)
+		if hp_bar:
+			hp_bar.health = current_hp
 
-	if hp_bar:
-		hp_bar.health = current_hp
+	if not is_catch_penalty:
+		invuln_timer = 0.65
+		var knock_dir: float = signf(global_position.x - source_x)
+		if knock_dir == 0.0:
+			knock_dir = -look_dir_x
+		velocity = Vector2(knock_dir * 420.0, -320.0)
 
-	var knock_dir: float = signf(global_position.x - source_x)
-	if knock_dir == 0.0:
-		knock_dir = -look_dir_x
-	velocity = Vector2(knock_dir * 420.0, -320.0)
 	apply_squash_impulse(-10.0)
 	visual.modulate = Color(2.2, 0.45, 0.45, 1.0)
 	get_tree().call_group("camera", "apply_shake", 4.5)
@@ -547,14 +597,45 @@ func spend_temp_hp_for_throw() -> void:
 		hp_bar.health = current_hp
 		hp_bar.temp_spent_hp = temp_spent_hp
 
-func resolve_boomerang_catch(catch_success: bool) -> void:
-	if catch_success:
+func resolve_boomerang_catch(catch_grade: int) -> void:
+	if catch_grade > 0:
 		current_hp = min(max_hp, current_hp + temp_spent_hp)
 
 	temp_spent_hp = 0.0
 	if hp_bar:
 		hp_bar.temp_spent_hp = 0.0
 		hp_bar.health = current_hp
+
+func _trigger_catch_knockback(is_perfect: bool, bounce_count: int = 0) -> void:
+	var radius := perfect_knockback_radius if is_perfect else good_knockback_radius
+	var force := perfect_knockback_force if is_perfect else good_knockback_force
+	var base_damage := perfect_shockwave_damage if is_perfect else good_shockwave_damage
+	var bounce_mult := clampi(bounce_count, 1, max_shockwave_bounce_mult)
+	var total_damage := base_damage * bounce_mult
+
+	get_tree().call_group("camera", "apply_shake", 6.5 if is_perfect else 3.0)
+
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(enemy) or not (enemy is Node2D):
+			continue
+		if enemy.get("is_dead"):
+			continue
+
+		var dist := global_position.distance_to(enemy.global_position)
+		if dist <= radius:
+			if enemy.has_method("take_damage"):
+				enemy.take_damage(total_damage, true, global_position.x)
+
+			var push_dir := signf(enemy.global_position.x - global_position.x)
+			if push_dir == 0.0:
+				push_dir = look_dir_x
+
+			if enemy.has_method("apply_knockback"):
+				enemy.apply_knockback(Vector2(push_dir * force, -340.0 if is_perfect else -180.0))
+			elif enemy is CharacterBody2D:
+				enemy.velocity = Vector2(push_dir * force, -340.0 if is_perfect else -180.0)
+				if enemy.get("knockback_timer") != null:
+					enemy.set("knockback_timer", 0.35 if is_perfect else 0.2)
 
 func _die() -> void:
 	if not is_alive:
@@ -575,12 +656,5 @@ func _die() -> void:
 	apply_squash_impulse(-14.0)
 
 	died.emit()
-	set_catch_slowmo(false)
 	GameManager.trigger_defeat()
-
-func set_catch_slowmo(active: bool) -> void:
-	if _slowmo_active == active or get_tree().paused:
-		return
-	_slowmo_active = active
-	Engine.time_scale = 0.8 if active else 1.0
 #endregion

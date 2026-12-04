@@ -10,14 +10,23 @@ radius = 23.194826
 [sub_resource type="CircleShape2D" id="CircleShape2D_l78km"]
 radius = 37.215588
 
+[sub_resource type="Gradient" id="Gradient_fd4e3"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_xc7v3"]
+gradient = SubResource("Gradient_fd4e3")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.85294116, 0.1764706)
+
 [node name="Boomerang" type="CharacterBody2D" unique_id=97093064]
 light_mask = 0
 collision_layer = 128
 collision_mask = 261
 script = ExtResource("1_1kak0")
-throw_speed = 1800.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=26992954]
+modulate = Color(0.646029, 0.64602906, 0.6460289, 1)
 position = Vector2(0, 9.536743e-07)
 scale = Vector2(0.5, 0.71875)
 texture = ExtResource("2_xc7v3")
@@ -46,5 +55,16 @@ shape = SubResource("CircleShape2D_l78km")
 
 [node name="Timer" type="Timer" parent="." unique_id=1521247915]
 one_shot = true
+
+[node name="PointLight2D" type="PointLight2D" parent="." unique_id=1797358475]
+light_mask = 8
+position = Vector2(0, -0.99999905)
+scale = Vector2(2.648041, 2.4600163)
+color = Color(0.26958007, 0.49085099, 0.49071443, 1)
+shadow_enabled = true
+shadow_filter = 2
+shadow_item_cull_mask = 8
+texture = SubResource("GradientTexture2D_xc7v3")
+offset = Vector2(0.5, 0.5)
 
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

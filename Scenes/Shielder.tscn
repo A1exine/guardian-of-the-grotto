@@ -1,0 +1,216 @@
+[gd_scene format=3 uid="uid://di3hlkq6ur0f"]
+
+[ext_resource type="Script" uid="uid://d022qb7etpdfu" path="res://Scripts/Enemy FSM/enemy.gd" id="1_yvhbc"]
+[ext_resource type="Texture2D" uid="uid://dfot6s1kjjhgr" path="res://Assets/Water Droplet.PNG" id="2_31ab6"]
+[ext_resource type="Texture2D" uid="uid://fogmqysnehgc" path="res://Assets/Shielder/Shielder PNGs/Attack PNGs/1.png" id="3_31ab6"]
+[ext_resource type="Texture2D" uid="uid://bbx6s17mb8cxa" path="res://Assets/Shielder/Shielder PNGs/Attack PNGs/2.png" id="4_ntsa3"]
+[ext_resource type="Texture2D" uid="uid://csw2qe3jtkmxv" path="res://Assets/Shielder/Shielder PNGs/Attack PNGs/3.png" id="5_j72fh"]
+[ext_resource type="Texture2D" uid="uid://b5keem3u65h32" path="res://Assets/Shielder/Shielder PNGs/Attack PNGs/4.png" id="6_khubp"]
+[ext_resource type="Texture2D" uid="uid://chcaqaofexxdr" path="res://Assets/Shielder/Shielder PNGs/Attack PNGs/5.png" id="7_1mych"]
+[ext_resource type="Texture2D" uid="uid://b8r5q1i0326qb" path="res://Assets/Shielder/Shielder PNGs/Attack PNGs/6.png" id="8_qppjk"]
+[ext_resource type="Texture2D" uid="uid://bac74p45fkltf" path="res://Assets/Shielder/Shielder PNGs/Attack PNGs/7.png" id="9_uiu8h"]
+[ext_resource type="Texture2D" uid="uid://cg732yftj3hat" path="res://Assets/Shielder/Shielder PNGs/Falling_Hurt.PNG" id="10_ac8y1"]
+[ext_resource type="Texture2D" uid="uid://dwl0tx6r6vgf0" path="res://Assets/Shielder/Shielder PNGs/Idle.PNG" id="11_vuwi7"]
+[ext_resource type="Texture2D" uid="uid://ccbblqvbia8w" path="res://Assets/Shielder/Shielder PNGs/FPS 4 Running PNGs/1.PNG" id="12_u0d5p"]
+[ext_resource type="Texture2D" uid="uid://c810170xhgtiq" path="res://Assets/Shielder/Shielder PNGs/FPS 4 Running PNGs/2.PNG" id="13_lhaid"]
+[ext_resource type="Texture2D" uid="uid://dqjj3h0n3plvq" path="res://Assets/Shielder/Shielder PNGs/FPS 4 Running PNGs/3.PNG" id="14_fsv8s"]
+[ext_resource type="Texture2D" uid="uid://dxeencta07u8l" path="res://Assets/Shielder/Shielder PNGs/FPS 4 Running PNGs/4.PNG" id="15_75xew"]
+[ext_resource type="Texture2D" uid="uid://l6rf3cxjsty3" path="res://Assets/Shielder/Shielder PNGs/FPS 3 Walking PNGs/1.PNG" id="16_sq3pk"]
+[ext_resource type="Texture2D" uid="uid://q74sp3imhq13" path="res://Assets/Shielder/Shielder PNGs/FPS 3 Walking PNGs/2.PNG" id="17_guog3"]
+[ext_resource type="Texture2D" uid="uid://bdr818mpsypqd" path="res://Assets/Shielder/Shielder PNGs/FPS 3 Walking PNGs/3.PNG" id="18_b2eqv"]
+[ext_resource type="Texture2D" uid="uid://rv3rf7e3vo2y" path="res://Assets/Shielder/Shielder PNGs/FPS 3 Walking PNGs/4.PNG" id="19_0nf3h"]
+[ext_resource type="Script" uid="uid://dukrtybqnv0q" path="res://Scripts/hurtbox.gd" id="19_w7aug"]
+[ext_resource type="PackedScene" uid="uid://dn0xpq1uvi0hv" path="res://Scenes/UI/enemy_hp.tscn" id="20_gdp6m"]
+[ext_resource type="Script" uid="uid://cbngknfswjmwb" path="res://Scripts/hitbox.gd" id="21_esda1"]
+[ext_resource type="Script" uid="uid://bws0b585afvd5" path="res://Scripts/Cast shadow/cast_shadow.gd" id="22_at25a"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_s3x7s"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_31ab6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_ntsa3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_j72fh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_khubp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_1mych")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_qppjk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_uiu8h")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_ac8y1")
+}],
+"loop": 1,
+"name": &"fall",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_vuwi7")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_u0d5p")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_lhaid")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_fsv8s")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_75xew")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("16_sq3pk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_guog3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_b2eqv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_0nf3h")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 5.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_0830c"]
+radius = 28.0
+height = 124.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ghaa6"]
+radius = 134.0
+height = 384.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_l78km"]
+size = Vector2(217, 243.5)
+
+[sub_resource type="Gradient" id="Gradient_l6n3p"]
+offsets = PackedFloat32Array(0.5566038, 0.9339623)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_vh8xy"]
+gradient = SubResource("Gradient_l6n3p")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_fs7ks"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_qjcj6"]
+gradient = SubResource("Gradient_fs7ks")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Enemy" type="CharacterBody2D" unique_id=1071890252]
+collision_layer = 4
+script = ExtResource("1_yvhbc")
+max_hp = 150.0
+move_speed = 150.0
+water_steal = 15.0
+attack_damage = 20.0
+metadata/_custom_type_script = "uid://d022qb7etpdfu"
+
+[node name="WaterMark" type="Sprite2D" parent="." unique_id=1889582004]
+modulate = Color(0.3528112, 0.9999998, 0.9998229, 1)
+position = Vector2(0, -344)
+scale = Vector2(0.02, 0.02)
+texture = ExtResource("2_31ab6")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=99451762]
+position = Vector2(-1.92593e-34, -125)
+scale = Vector2(0.17, 0.17)
+sprite_frames = SubResource("SpriteFrames_s3x7s")
+animation = &"attack"
+frame = 6
+frame_progress = 1.0
+offset = Vector2(370, -310)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=518640084]
+position = Vector2(0, -53)
+shape = SubResource("CapsuleShape2D_0830c")
+
+[node name="HurtBox" type="Area2D" parent="." unique_id=66381421]
+visible = false
+collision_layer = 64
+collision_mask = 8
+monitoring = false
+script = ExtResource("19_w7aug")
+metadata/_custom_type_script = "uid://dukrtybqnv0q"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBox" unique_id=1716765192]
+position = Vector2(0, -154)
+shape = SubResource("CapsuleShape2D_ghaa6")
+
+[node name="EnemyHP" parent="." unique_id=511356683 instance=ExtResource("20_gdp6m")]
+offset_left = -52.0
+offset_top = -310.0
+offset_right = 51.0
+offset_bottom = -300.0
+
+[node name="AttackHitBox" type="Area2D" parent="." unique_id=141483288]
+visible = false
+collision_layer = 32
+collision_mask = 16
+script = ExtResource("21_esda1")
+damage = 12.0
+metadata/_custom_type_script = "uid://cbngknfswjmwb"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitBox" unique_id=1670796196]
+position = Vector2(21.5, -125)
+shape = SubResource("RectangleShape2D_l78km")
+
+[node name="DamageNumbersOrigin" type="Node2D" parent="." unique_id=970687515]
+position = Vector2(0, -310)
+
+[node name="CastShadow" type="Node2D" parent="." unique_id=1856331188]
+modulate = Color(1, 1, 1, 0.5254902)
+show_behind_parent = true
+script = ExtResource("22_at25a")
+
+[node name="shadow1" type="Sprite2D" parent="CastShadow" unique_id=1267670100]
+modulate = Color(0.011764706, 0.05490196, 0.1764706, 0.61960787)
+scale = Vector2(2.3710938, 0.43359375)
+texture = SubResource("GradientTexture2D_vh8xy")
+
+[node name="RayCast2D" type="RayCast2D" parent="CastShadow" unique_id=855395198]
+target_position = Vector2(0, 500)
+
+[node name="shadow" type="PointLight2D" parent="CastShadow" unique_id=1195531052]
+position = Vector2(0.9999999, -2.999999)
+scale = Vector2(3.34375, 0.671875)
+energy = 1.55
+blend_mode = 1
+range_item_cull_mask = 4
+texture = SubResource("GradientTexture2D_qjcj6")

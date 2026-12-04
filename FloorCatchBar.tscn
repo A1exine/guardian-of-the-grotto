@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://c6hjkecoryv18"]
+
+[ext_resource type="Texture2D" uid="uid://cyij53ckwvqyn" path="res://Assets/No Bloom effect/PAUSE ICON.png" id="1_2v2ep"]
+[ext_resource type="Script" uid="uid://dhg7kqmu3jh8g" path="res://floor_catch_bar.gd" id="1_t6h44"]
+
+[node name="FloorCatchBar" type="Node2D" unique_id=1979780157]
+z_as_relative = false
+script = ExtResource("1_t6h44")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1982835079]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -1079.5859
+offset_top = -4.0
+offset_right = 1079.5859
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="sect1" type="ColorRect" parent="HBoxContainer" unique_id=1161295998]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="sect2" type="ColorRect" parent="HBoxContainer" unique_id=2138794121]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="sect3" type="ColorRect" parent="HBoxContainer" unique_id=1142390009]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="sect4" type="ColorRect" parent="HBoxContainer" unique_id=997874714]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="sect5" type="ColorRect" parent="HBoxContainer" unique_id=1778433972]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Pointer" type="Sprite2D" parent="." unique_id=312125536]
+position = Vector2(0, -30)
+rotation = 1.5707964
+scale = Vector2(0.15, 0.15)
+texture = ExtResource("1_2v2ep")
